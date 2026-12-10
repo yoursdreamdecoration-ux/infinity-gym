@@ -15,6 +15,7 @@ import type {
   PtAssignment,
   Subscription,
   Trainer,
+  WhatsappLog,
 } from '@/lib/types';
 
 export default async function AdminPage({
@@ -91,6 +92,12 @@ export default async function AdminPage({
     { data: checkins },
     { data: packages },
     { data: settings },
+    { data: leads },
+    { data: trainers },
+    { data: ptAssignments },
+    { data: fitnessPlans },
+    { data: expenses },
+    { data: whatsappLogs },
   ] = await Promise.all([
     adminDb
       .from('payments')
@@ -112,6 +119,12 @@ export default async function AdminPage({
       .limit(40),
     adminDb.from('packages').select('*').order('duration_days', { ascending: true }),
     adminDb.from('gym_settings').select('*').eq('id', 1).single(),
+    adminDb.from('leads').select('*').order('created_at', { ascending: false }),
+    adminDb.from('trainers').select('*').order('created_at', { ascending: false }),
+    adminDb.from('pt_assignments').select('*, member:member_id(*), trainer:trainer_id(*)').order('updated_at', { ascending: false }),
+    adminDb.from('fitness_plans').select('*, member:member_id(*)').order('created_at', { ascending: false }),
+    adminDb.from('expenses').select('*').order('expense_date', { ascending: false }),
+    adminDb.from('whatsapp_logs').select('*').order('sent_at', { ascending: false }).limit(25),
   ]);
 
   const subByUser = new Map<string, Subscription>();
@@ -143,6 +156,12 @@ export default async function AdminPage({
       checkins={(checkins as Checkin[]) || []}
       packages={(packages as GymPackage[]) || []}
       settings={fallbackSettings}
+      leads={(leads as Lead[]) || []}
+      trainers={(trainers as Trainer[]) || []}
+      ptAssignments={(ptAssignments as PtAssignment[]) || []}
+      fitnessPlans={(fitnessPlans as FitnessPlan[]) || []}
+      expenses={(expenses as Expense[]) || []}
+      whatsappLogs={(whatsappLogs as WhatsappLog[]) || []}
       appUrl={process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}
     />
   );

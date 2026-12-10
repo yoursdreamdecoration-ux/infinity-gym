@@ -19,7 +19,12 @@ import type {
   PtAssignment,
   Subscription,
   Trainer,
+  WhatsappLog,
 } from '@/lib/types';
+import {
+  WHATSAPP_TEMPLATE_CATEGORIES,
+  type TemplateCategoryKey,
+} from '@/lib/whatsapp-templates';
 import { QrCodeImage } from './QrCodeImage';
 import {
   Apple,
@@ -33,12 +38,14 @@ import {
   Loader2,
   LogOut,
   Menu,
+  MessageSquare,
   PauseCircle,
   PlayCircle,
   Plus,
   QrCode,
   RefreshCw,
   Search,
+  Send,
   Settings,
   UserCheck,
   UserPlus,
@@ -55,6 +62,7 @@ type TabKey =
   | 'trainers'
   | 'plans'
   | 'entries'
+  | 'whatsapp'
   | 'settings';
 
 export interface MemberRow {
@@ -70,6 +78,7 @@ const VALID_TABS: TabKey[] = [
   'trainers',
   'plans',
   'entries',
+  'whatsapp',
   'settings',
 ];
 
@@ -87,6 +96,7 @@ export function AdminDashboardClient({
   ptAssignments = [],
   fitnessPlans = [],
   expenses = [],
+  whatsappLogs = [],
   appUrl,
 }: {
   initialTab?: string;
@@ -102,6 +112,7 @@ export function AdminDashboardClient({
   ptAssignments?: PtAssignment[];
   fitnessPlans?: FitnessPlan[];
   expenses?: Expense[];
+  whatsappLogs?: WhatsappLog[];
   appUrl: string;
 }) {
   const router = useRouter();
@@ -171,6 +182,18 @@ export function AdminDashboardClient({
   const [expAmount, setExpAmount] = useState('');
   const [expNotes, setExpNotes] = useState('');
 
+  // WhatsApp Hub Composer state
+  const [waRecipientType, setWaRecipientType] = useState<'member' | 'lead' | 'custom'>('member');
+  const [waMemberId, setWaMemberId] = useState(memberList[0]?.profile.id || '');
+  const [waLeadId, setWaLeadId] = useState(leads[0]?.id || '');
+  const [waCustomPhone, setWaCustomPhone] = useState('');
+  const [waCategory, setWaCategory] = useState<TemplateCategoryKey>('lead_followup');
+  const [waTemplateIdx, setWaTemplateIdx] = useState(0);
+  const [waMessageText, setWaMessageText] = useState(
+    WHATSAPP_TEMPLATE_CATEGORIES[0].templates[0]
+  );
+  const [waSending, setWaSending] = useState(false);
+
   // WhatsApp Worker status
   const [waStatus, setWaStatus] = useState<{
     connected: boolean;
@@ -180,7 +203,7 @@ export function AdminDashboardClient({
   }>({ connected: false });
 
   useEffect(() => {
-    if (tab !== 'settings') return;
+    if (tab !== 'settings' && tab !== 'whatsapp') return;
     let active = true;
 
     async function fetchStatus() {
@@ -348,6 +371,7 @@ export function AdminDashboardClient({
     { key: 'trainers', label: 'Trainers & PT', icon: UserCheck },
     { key: 'plans', label: 'Plans & Diet', icon: Flame },
     { key: 'entries', label: 'Entries & QR', icon: QrCode },
+    { key: 'whatsapp', label: 'WhatsApp Hub', icon: MessageSquare },
     { key: 'settings', label: 'Settings', icon: Settings },
   ];
 
@@ -1684,6 +1708,356 @@ export function AdminDashboardClient({
             </div>
           </div>
         )}
+
+        {/* TAB 9: WHATSAPP HUB (COMPOSER + TEMPLATES + CONNECTION + LOGS) */}
+        {tab === 'whatsapp' && (() => {
+          const activeCategory =
+            WHATSAPP_TEMPLATE_CATEGORIES.find((c) => c.key === waCategory) ||
+            WHATSAPP_TEMPLATE_CATEGORIES[0];
+
+          const selectedMember = memberList.find((m) => m.profile.id === waMemberId);
+          const selectedLead = leads.find((l) => l.id === waLeadId);
+
+          const targetPhone =
+            waRecipientType === 'member'
+              ? selectedMember?.profile.phone_whatsapp || ''
+              : waRecipientType === 'lead'
+                ? selectedLead?.phone || ''
+                : waCustomPhone;
+
+          const targetName =
+            waRecipientType === 'member'
+              ? selectedMember?.profile.full_name || 'Member'
+              : waRecipientType === 'lead'
+                ? selectedLead?.full_name || 'Friend'
+                : 'Member';
+
+          const targetGoal =
+            waRecipientType === 'lead' ? selectedLead?.goal || 'Fitness' : 'Fitness';
+
+          const fillTemplate = (tpl: string) =>
+            tpl
+              .replaceAll('{{name}}', targetName)
+              .replaceAll('{{goal}}', targetGoal)
+              .replaceAll('{{plan}}', selectedMember?.subscription?.packages?.name || 'Monthly')
+              .replaceAll('{{startDate}}', selectedMember?.subscription?.start_date || 'Today')
+              .replaceAll('{{expiryDate}}', selectedMember?.subscription?.expiry_date || 'Next Month')
+              .replaceAll('{{days}}', '3')
+              .replaceAll('{{renewUrl}}', `${appUrl.replace(/\/$/, '')}/dashboard/renew`)
+              .replaceAll('{{shortCode}}', 'PAY-1001')
+              .replaceAll('{{phone}}', targetPhone)
+              .replaceAll('{{amount}}', String(selectedMember?.subscription?.packages?.price_inr || 1000));
+
+          return (
+            <div className="space-y-6">
+              <div className="grid gap-6 lg:grid-cols-12">
+                {/* Composer */}
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-base font-bold text-slate-900">
+                      Send WhatsApp Message (Members &amp; Leads)
+                    </h2>
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                      4–12s anti-ban queue
+                    </span>
+                  </div>
+
+                  {/* Recipient Type */}
+                  <div className="grid grid-cols-3 gap-2 rounded-xl bg-slate-100 p-1">
+                    {([
+                      { key: 'member', label: 'Registered Member' },
+                      { key: 'lead', label: 'Lead / Walk-in' },
+                      { key: 'custom', label: 'Custom Number' },
+                    ] as const).map((opt) => (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => setWaRecipientType(opt.key)}
+                        className={`rounded-lg py-2 text-xs font-semibold transition ${
+                          waRecipientType === opt.key
+                            ? 'bg-white text-slate-900 shadow-sm'
+                            : 'text-slate-500 hover:text-slate-900'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Recipient Picker */}
+                  {waRecipientType === 'member' && (
+                    <select
+                      value={waMemberId}
+                      onChange={(e) => setWaMemberId(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900"
+                    >
+                      {memberList.length === 0 ? (
+                        <option value="">No registered members yet</option>
+                      ) : (
+                        memberList.map((m) => (
+                          <option key={m.profile.id} value={m.profile.id}>
+                            {m.profile.full_name} — {m.profile.phone_whatsapp}
+                          </option>
+                        ))
+                      )}
+                    </select>
+                  )}
+
+                  {waRecipientType === 'lead' && (
+                    <select
+                      value={waLeadId}
+                      onChange={(e) => setWaLeadId(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900"
+                    >
+                      {leads.length === 0 ? (
+                        <option value="">No leads added yet</option>
+                      ) : (
+                        leads.map((l) => (
+                          <option key={l.id} value={l.id}>
+                            {l.full_name} ({l.status}) — {l.phone}
+                          </option>
+                        ))
+                      )}
+                    </select>
+                  )}
+
+                  {waRecipientType === 'custom' && (
+                    <input
+                      type="tel"
+                      value={waCustomPhone}
+                      onChange={(e) => setWaCustomPhone(e.target.value)}
+                      placeholder="Enter 10-digit WhatsApp number (e.g. 9876543210)"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900"
+                    />
+                  )}
+
+                  {/* Template Category & Index */}
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-500">
+                        Template Category
+                      </label>
+                      <select
+                        value={waCategory}
+                        onChange={(e) => {
+                          const catKey = e.target.value as TemplateCategoryKey;
+                          setWaCategory(catKey);
+                          setWaTemplateIdx(0);
+                          const cat = WHATSAPP_TEMPLATE_CATEGORIES.find((c) => c.key === catKey);
+                          if (cat?.templates[0]) setWaMessageText(fillTemplate(cat.templates[0]));
+                        }}
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900"
+                      >
+                        {WHATSAPP_TEMPLATE_CATEGORIES.map((c) => (
+                          <option key={c.key} value={c.key}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-slate-500">
+                        Select Template Variation
+                      </label>
+                      <select
+                        value={waTemplateIdx}
+                        onChange={(e) => {
+                          const idx = Number(e.target.value);
+                          setWaTemplateIdx(idx);
+                          const tpl = activeCategory.templates[idx];
+                          if (tpl) setWaMessageText(fillTemplate(tpl));
+                        }}
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900"
+                      >
+                        {activeCategory.templates.map((_, idx) => (
+                          <option key={idx} value={idx}>
+                            Template #{idx + 1}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Editable Message Box */}
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <label className="block text-xs font-medium text-slate-500">
+                        Message Preview (Editable before sending)
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const tpl = activeCategory.templates[waTemplateIdx] || activeCategory.templates[0];
+                          setWaMessageText(fillTemplate(tpl));
+                        }}
+                        className="text-xs font-semibold text-emerald-600 hover:underline"
+                      >
+                        Fill with Recipient Details
+                      </button>
+                    </div>
+                    <textarea
+                      rows={5}
+                      value={waMessageText}
+                      onChange={(e) => setWaMessageText(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={waSending || !targetPhone || !waMessageText.trim()}
+                    onClick={async () => {
+                      setWaSending(true);
+                      setToast(null);
+                      try {
+                        const res = await fetch('/api/admin/whatsapp/send', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            phone: targetPhone,
+                            message: waMessageText,
+                            userId: waRecipientType === 'member' ? waMemberId : null,
+                            messageType: waCategory,
+                          }),
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) throw new Error(data.error || 'Failed to send');
+                        setToast(`WhatsApp message sent to ${targetName} (${targetPhone})!`);
+                        router.refresh();
+                      } catch (err) {
+                        setToast(err instanceof Error ? err.message : 'Failed to send');
+                      } finally {
+                        setWaSending(false);
+                      }
+                    }}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50"
+                  >
+                    {waSending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                    Send WhatsApp Message
+                  </button>
+                </div>
+
+                {/* Connection Status Card */}
+                <div className="flex flex-col items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm lg:col-span-5">
+                  <div className="w-full space-y-1.5">
+                    <h3 className="text-base font-bold text-slate-900">WhatsApp Connection</h3>
+                    <p className="text-xs text-slate-500">
+                      Auto-reminders &amp; <code className="font-semibold text-emerald-700">APPROVE PAY-XXXX</code> run through this link.
+                    </p>
+                  </div>
+
+                  {waStatus.connected ? (
+                    <div className="my-6 space-y-2">
+                      <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
+                      <div className="text-sm font-bold text-emerald-700">WhatsApp Connected</div>
+                      {waStatus.phone && (
+                        <div className="text-xs text-slate-500">Phone: +{waStatus.phone}</div>
+                      )}
+                    </div>
+                  ) : waStatus.qrDataUrl ? (
+                    <div className="my-4 space-y-2">
+                      <img
+                        src={waStatus.qrDataUrl}
+                        alt="WhatsApp Login QR"
+                        className="mx-auto h-48 w-48 rounded-xl border border-slate-200 bg-white p-2"
+                      />
+                      <p className="text-xs text-slate-500">
+                        Open WhatsApp → Linked Devices → Scan QR
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="my-6 text-xs text-slate-500">
+                      {waStatus.error
+                        ? `Worker offline: ${waStatus.error}`
+                        : 'Waiting for WhatsApp worker QR...'}
+                    </div>
+                  )}
+
+                  <div className="flex w-full gap-2">
+                    <button
+                      onClick={() => handleWaAction('reconnect')}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      Reconnect
+                    </button>
+                    <button
+                      onClick={() => handleWaAction('logout')}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                    >
+                      Unlink
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Template Library Browser */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-base font-bold text-slate-900">
+                      Template Library — {activeCategory.label}
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Automated notifications pick randomly from these 12 templates. Click any template to edit &amp; send above.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                  {activeCategory.templates.map((tpl, idx) => (
+                    <div
+                      key={idx}
+                      className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs space-y-3"
+                    >
+                      <div>
+                        <div className="font-bold text-emerald-700">Template #{idx + 1}</div>
+                        <p className="mt-1 whitespace-pre-line text-slate-700 line-clamp-4">{tpl}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWaTemplateIdx(idx);
+                          setWaMessageText(fillTemplate(tpl));
+                        }}
+                        className="w-full rounded-lg border border-emerald-200 bg-white py-1.5 font-semibold text-emerald-700 hover:bg-emerald-50"
+                      >
+                        Use &amp; Edit Template
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Recent WhatsApp Logs */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h3 className="text-base font-bold text-slate-900">Recent WhatsApp Logs</h3>
+                <div className="mt-3 space-y-2">
+                  {whatsappLogs.length === 0 ? (
+                    <p className="text-xs text-slate-500">No WhatsApp messages logged yet.</p>
+                  ) : (
+                    whatsappLogs.map((log) => (
+                      <div
+                        key={log.id}
+                        className="flex flex-col gap-1 rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-semibold text-slate-900">{log.phone}</span> •{' '}
+                          <span className="text-emerald-700 font-medium">{log.message_type}</span>
+                          <div className="truncate text-slate-500">{log.message_preview}</div>
+                        </div>
+                        <div className="shrink-0 text-[11px] text-slate-400">
+                          {new Date(log.sent_at).toLocaleString()}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
         </main>
       </div>
     </div>
