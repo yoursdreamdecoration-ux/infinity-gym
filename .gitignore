@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.env
+.env.local
+.env.*.local
+whatsapp-worker/auth_info_baileys/
+*.tsbuildinfo
+.DS_Store

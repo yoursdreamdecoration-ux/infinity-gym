@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" fill="none">
+  <rect width="600" height="360" rx="24" fill="#ECFDF5"/>
+  <rect x="40" y="45" width="520" height="270" rx="20" fill="#FFFFFF" stroke="#D1FAE5" stroke-width="2"/>
+  <rect x="70" y="75" width="140" height="28" rx="14" fill="#ECFDF5"/>
+  <text x="86" y="93" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#059669">SMART CHECK-IN</text>
+  <text x="70" y="138" font-family="system-ui, sans-serif" font-size="22" font-weight="800" fill="#0F172A">Zero-Friction Entry</text>
+  <text x="70" y="164" font-family="system-ui, sans-serif" font-size="13" fill="#64748B">Desk QR scan, UPI renewal &amp; WhatsApp alerts</text>
+  <!-- QR visual -->
+  <rect x="70" y="194" width="90" height="90" rx="14" fill="#0F172A"/>
+  <rect x="84" y="208" width="22" height="22" rx="4" fill="#FFFFFF"/>
+  <rect x="124" y="208" width="22" height="22" rx="4" fill="#FFFFFF"/>
+  <rect x="84" y="248" width="22" height="22" rx="4" fill="#FFFFFF"/>
+  <rect x="124" y="248" width="22" height="22" rx="4" fill="#10B981"/>
+  <!-- Status Pills -->
+  <rect x="184" y="196" width="340" height="38" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+  <circle cx="206" cy="215" r="6" fill="#10B981"/>
+  <text x="224" y="220" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#0F172A">Instant UPI QR &amp; 1-Click Approval</text>
+  <rect x="184" y="244" width="340" height="38" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+  <circle cx="206" cy="263" r="6" fill="#10B981"/>
+  <text x="224" y="268" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#0F172A">7-Day Grace Period &amp; Plan Freeze</text>
+</svg>

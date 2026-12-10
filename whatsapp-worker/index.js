@@ -1,0 +1,220 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import pino from 'pino';
+import QRCode from 'qrcode';
+import { createClient } from '@supabase/supabase-js';
+import makeWASocket, {
+  DisconnectReason,
+  fetchLatestBaileysVersion,
+  useMultiFileAuthState,
+} from 'baileys';
+import { rmSync } from 'node:fs';
+import { runDailyExpiryReminders, scheduleDailyReminders } from './cron.js';
+
+const PORT = Number(process.env.PORT || 4000);
+const WORKER_SECRET = process.env.WORKER_API_SECRET || '';
+const NEXT_APP_URL = process.env.NEXT_APP_URL || 'http://localhost:3000';
+const AUTH_DIR = './auth_info_baileys';
+
+const supabase = createClient(
+  process.env.SUPABASE_URL || '',
+  process.env.SUPABASE_SERVICE_ROLE_KEY || '',
+  { auth: { autoRefreshToken: false, persistSession: false } }
+);
+
+let sock = null;
+let connectionState = {
+  connected: false,
+  phone: null,
+  qrDataUrl: null,
+};
+
+function toJid(phone) {
+  const digits = String(phone).replace(/\D/g, '');
+  return `${digits}@s.whatsapp.net`;
+}
+
+async function sendWhatsApp(phone, message, messageType = 'general', userId = null) {
+  if (!sock || !connectionState.connected) {
+    console.warn('[WA] Cannot send message; WhatsApp is not connected.');
+    return false;
+  }
+  try {
+    const jid = toJid(phone);
+    await sock.sendMessage(jid, { text: message });
+    await supabase.from('whatsapp_logs').insert({
+      user_id: userId,
+      phone: String(phone),
+      message_type: messageType,
+      message_preview: message.slice(0, 180),
+      status: 'sent',
+    });
+    return true;
+  } catch (err) {
+    console.error('[WA] Send error:', err?.message || err);
+    return false;
+  }
+}
+
+async function handleIncomingText(senderJid, text) {
+  const match = text.trim().match(/^(APPROVE|REJECT)\s+(PAY-\d+)$/i);
+  if (!match) return;
+
+  const action = match[1].toLowerCase();
+  const shortCode = match[2].toUpperCase();
+
+  // Verify sender is the configured admin WhatsApp number
+  const { data: settings } = await supabase
+    .from('gym_settings')
+    .select('admin_whatsapp_number')
+    .eq('id', 1)
+    .single();
+
+  const adminDigits = (settings?.admin_whatsapp_number || '').replace(/\D/g, '');
+  const senderDigits = senderJid.split('@')[0].split(':')[0].replace(/\D/g, '');
+
+  if (adminDigits && !senderDigits.endsWith(adminDigits) && !adminDigits.endsWith(senderDigits)) {
+    console.warn(`[WA] Ignored command from non-admin ${senderDigits}`);
+    return;
+  }
+
+  try {
+    const res = await fetch(`${NEXT_APP_URL}/api/worker/whatsapp-command`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-worker-secret': WORKER_SECRET,
+      },
+      body: JSON.stringify({ action, shortCode }),
+    });
+    const data = await res.json().catch(() => ({}));
+
+    const reply = res.ok
+      ? action === 'approve'
+        ? `Approved *${shortCode}*. Active until *${data.expiryDate}*.`
+        : `Rejected *${shortCode}*.`
+      : `Could not process ${shortCode}: ${data.error || 'Unknown error'}`;
+
+    await sock.sendMessage(senderJid, { text: reply });
+  } catch (err) {
+    console.error('[WA] Command forward failed:', err?.message || err);
+  }
+}
+
+async function startWhatsApp() {
+  const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
+  const { version } = await fetchLatestBaileysVersion();
+
+  sock = makeWASocket({
+    version,
+    auth: state,
+    logger: pino({ level: 'silent' }),
+    printQRInTerminal: true,
+  });
+
+  sock.ev.on('creds.update', saveCreds);
+
+  sock.ev.on('connection.update', async (update) => {
+    const { connection, lastDisconnect, qr } = update;
+
+    if (qr) {
+      connectionState.connected = false;
+      connectionState.qrDataUrl = await QRCode.toDataURL(qr, { width: 260, margin: 2 });
+      console.log('[WA] New QR code generated. Scan from Admin CRM -> WhatsApp Settings.');
+    }
+
+    if (connection === 'open') {
+      connectionState.connected = true;
+      connectionState.qrDataUrl = null;
+      connectionState.phone = sock.user?.id?.split(':')[0] || null;
+      console.log('[WA] Connected as', connectionState.phone);
+    }
+
+    if (connection === 'close') {
+      connectionState.connected = false;
+      const statusCode = lastDisconnect?.error?.output?.statusCode;
+      const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
+      console.log('[WA] Connection closed. Reconnect:', shouldReconnect);
+      if (shouldReconnect) {
+        setTimeout(() => startWhatsApp(), 3000);
+      } else {
+        connectionState.phone = null;
+        connectionState.qrDataUrl = null;
+      }
+    }
+  });
+
+  sock.ev.on('messages.upsert', async ({ messages, type }) => {
+    if (type !== 'notify') return;
+    for (const msg of messages) {
+      if (!msg.message) continue;
+      const text =
+        msg.message.conversation ||
+        msg.message.extendedTextMessage?.text ||
+        '';
+      if (text && msg.key.remoteJid) {
+        await handleIncomingText(msg.key.remoteJid, text);
+      }
+    }
+  });
+}
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+app.use((req, res, next) => {
+  if (WORKER_SECRET && req.headers['x-worker-secret'] !== WORKER_SECRET) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  next();
+});
+
+app.get('/status', (_req, res) => {
+  res.json(connectionState);
+});
+
+app.post('/send', async (req, res) => {
+  const { phone, message, messageType, userId } = req.body || {};
+  if (!phone || !message) {
+    return res.status(400).json({ error: 'phone and message are required' });
+  }
+  const ok = await sendWhatsApp(phone, message, messageType, userId);
+  if (!ok) {
+    return res.status(503).json({ error: 'WhatsApp not connected or failed to send' });
+  }
+  res.json({ ok: true });
+});
+
+app.post('/reconnect', async (_req, res) => {
+  startWhatsApp().catch((err) => console.error('[WA] Reconnect error:', err));
+  res.json({ ok: true });
+});
+
+app.post('/logout', async (_req, res) => {
+  try {
+    if (sock) await sock.logout();
+  } catch {
+    // ignore
+  }
+  rmSync(AUTH_DIR, { recursive: true, force: true });
+  connectionState = { connected: false, phone: null, qrDataUrl: null };
+  setTimeout(() => startWhatsApp(), 1000);
+  res.json({ ok: true });
+});
+
+app.post('/run-reminders', async (_req, res) => {
+  const result = await runDailyExpiryReminders({
+    supabase,
+    sendWhatsApp,
+    appUrl: NEXT_APP_URL,
+  });
+  res.json(result);
+});
+
+app.listen(PORT, () => {
+  console.log(`[Worker] Listening on port ${PORT}`);
+  startWhatsApp().catch((err) => console.error('[WA] Startup error:', err));
+  scheduleDailyReminders({ supabase, sendWhatsApp, appUrl: NEXT_APP_URL });
+});
