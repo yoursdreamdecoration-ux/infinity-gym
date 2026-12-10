@@ -164,6 +164,14 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+app.get('/', (_req, res) => {
+  res.json({ ok: true, service: 'infinity-gym-whatsapp' });
+});
+
+app.get('/health', (_req, res) => {
+  res.json({ ok: true });
+});
+
 app.use((req, res, next) => {
   if (WORKER_SECRET && req.headers['x-worker-secret'] !== WORKER_SECRET) {
     return res.status(401).json({ error: 'Unauthorized' });
