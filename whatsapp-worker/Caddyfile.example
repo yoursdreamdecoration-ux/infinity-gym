@@ -1,0 +1,4 @@
+# Replace with your domain or nip.io domain (e.g., 34-100-12-34.sslip.io)
+wa.yourdomain.com {
+    reverse_proxy localhost:4000
+}

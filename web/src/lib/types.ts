@@ -141,3 +141,13 @@ export interface Expense {
   notes?: string;
   created_at: string;
 }
+
+export interface WhatsappLog {
+  id: string;
+  user_id: string | null;
+  phone: string;
+  message_type: string;
+  message_preview: string | null;
+  status: string;
+  sent_at: string;
+}
