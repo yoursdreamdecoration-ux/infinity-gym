@@ -35,26 +35,43 @@ function toJid(phone) {
   return `${digits}@s.whatsapp.net`;
 }
 
-async function sendWhatsApp(phone, message, messageType = 'general', userId = null) {
-  if (!sock || !connectionState.connected) {
-    console.warn('[WA] Cannot send message; WhatsApp is not connected.');
-    return false;
-  }
-  try {
-    const jid = toJid(phone);
-    await sock.sendMessage(jid, { text: message });
-    await supabase.from('whatsapp_logs').insert({
-      user_id: userId,
-      phone: String(phone),
-      message_type: messageType,
-      message_preview: message.slice(0, 180),
-      status: 'sent',
-    });
-    return true;
-  } catch (err) {
-    console.error('[WA] Send error:', err?.message || err);
-    return false;
-  }
+let sendQueue = Promise.resolve();
+let hasSentMessage = false;
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function sendWhatsApp(phone, message, messageType = 'general', userId = null) {
+  const task = sendQueue.then(async () => {
+    if (!sock || !connectionState.connected) {
+      console.warn('[WA] Cannot send message; WhatsApp is not connected.');
+      return false;
+    }
+    if (hasSentMessage) {
+      // Randomize 4s–12s delay between consecutive WhatsApp messages
+      const delayMs = 4000 + Math.floor(Math.random() * 8000);
+      await sleep(delayMs);
+    }
+    try {
+      const jid = toJid(phone);
+      await sock.sendMessage(jid, { text: message });
+      hasSentMessage = true;
+      await supabase.from('whatsapp_logs').insert({
+        user_id: userId,
+        phone: String(phone),
+        message_type: messageType,
+        message_preview: message.slice(0, 180),
+        status: 'sent',
+      });
+      return true;
+    } catch (err) {
+      console.error('[WA] Send error:', err?.message || err);
+      return false;
+    }
+  });
+  sendQueue = task.catch(() => false);
+  return task;
 }
 
 async function handleIncomingText(senderJid, text) {
