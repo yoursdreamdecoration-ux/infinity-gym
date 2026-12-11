@@ -146,6 +146,7 @@ export function AdminDashboardClient({
   const [newMemName, setNewMemName] = useState('');
   const [newMemEmail, setNewMemEmail] = useState('');
   const [newMemPhone, setNewMemPhone] = useState('');
+  const [newMemPassword, setNewMemPassword] = useState('');
   const [newMemPkgId, setNewMemPkgId] = useState(packages[0]?.id || '');
   const [newMemPayMode, setNewMemPayMode] = useState<'cash' | 'card' | 'upi'>('cash');
 
@@ -231,11 +232,11 @@ export function AdminDashboardClient({
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       setToast(data.error || 'Action failed');
-      return false;
+      return null;
     }
     setToast(successMsg);
     router.refresh();
-    return true;
+    return data;
   }
 
   async function handlePaymentDecision(id: string, action: 'approve' | 'reject') {
@@ -830,24 +831,29 @@ export function AdminDashboardClient({
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  const ok = await callCrmApi(
+                  const res = await callCrmApi(
                     {
                       action: 'create_member',
                       full_name: newMemName,
                       email: newMemEmail,
                       phone_whatsapp: newMemPhone,
+                      password: newMemPassword,
                       package_id: newMemPkgId || null,
                       payment_mode: newMemPayMode,
                     },
-                    `Member ${newMemName} added & activated.`
+                    `Member ${newMemName} added!`
                   );
-                  if (ok) {
+                  if (res?.credentials) {
+                    setToast(
+                      `Member ${newMemName} added! Login Email: ${res.credentials.email} | Password: ${res.credentials.password}`
+                    );
                     setNewMemName('');
                     setNewMemEmail('');
                     setNewMemPhone('');
+                    setNewMemPassword('');
                   }
                 }}
-                className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6"
+                className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
               >
                 <input
                   required
@@ -861,7 +867,7 @@ export function AdminDashboardClient({
                   type="email"
                   value={newMemEmail}
                   onChange={(e) => setNewMemEmail(e.target.value)}
-                  placeholder="Email"
+                  placeholder="Email (Login ID)"
                   className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm"
                 />
                 <input
@@ -870,6 +876,14 @@ export function AdminDashboardClient({
                   value={newMemPhone}
                   onChange={(e) => setNewMemPhone(e.target.value)}
                   placeholder="WhatsApp (10 digits)"
+                  className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm"
+                />
+                <input
+                  type="text"
+                  minLength={6}
+                  value={newMemPassword}
+                  onChange={(e) => setNewMemPassword(e.target.value)}
+                  placeholder="Password (blank = Gym@1234)"
                   className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm"
                 />
                 <select
@@ -884,22 +898,24 @@ export function AdminDashboardClient({
                     </option>
                   ))}
                 </select>
-                <select
-                  value={newMemPayMode}
-                  onChange={(e) => setNewMemPayMode(e.target.value as 'cash' | 'card' | 'upi')}
-                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm"
-                >
-                  <option value="cash">Cash</option>
-                  <option value="card">Card</option>
-                  <option value="upi">UPI</option>
-                </select>
-                <button
-                  type="submit"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
-                >
-                  <Plus className="h-4 w-4" />
-                  Add Member
-                </button>
+                <div className="flex gap-2">
+                  <select
+                    value={newMemPayMode}
+                    onChange={(e) => setNewMemPayMode(e.target.value as 'cash' | 'card' | 'upi')}
+                    className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm"
+                  >
+                    <option value="cash">Cash</option>
+                    <option value="card">Card</option>
+                    <option value="upi">UPI</option>
+                  </select>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                  >
+                    <Plus className="h-4 w-4" />
+                    Add Member
+                  </button>
+                </div>
               </form>
             </div>
 

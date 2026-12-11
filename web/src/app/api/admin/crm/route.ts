@@ -56,6 +56,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'A member with this email already exists.' }, { status: 400 });
       }
       const nowIso = new Date().toISOString();
+      const memberPassword = String(body.password || '').trim() || 'Gym@1234';
       const member = {
         id: `demo-member-${Date.now()}`,
         full_name: fullName,
@@ -109,7 +110,7 @@ export async function POST(req: Request) {
         }
       }
 
-      return NextResponse.json({ ok: true, member });
+      return NextResponse.json({ ok: true, member, credentials: { email, password: memberPassword } });
     }
 
     if (action === 'create_lead') {
@@ -378,10 +379,13 @@ export async function POST(req: Request) {
       );
     }
 
-    const tempPassword = `Gym@${Math.random().toString(36).slice(2, 10)}`;
+    const memberPassword = String(body.password || '').trim() || 'Gym@1234';
+    if (memberPassword.length < 6) {
+      return NextResponse.json({ error: 'Password must be at least 6 characters.' }, { status: 400 });
+    }
     const { data: created, error: authErr } = await adminDb.auth.admin.createUser({
       email,
-      password: tempPassword,
+      password: memberPassword,
       email_confirm: true,
       user_metadata: { full_name: fullName, phone_whatsapp: phone },
     });
@@ -443,7 +447,7 @@ export async function POST(req: Request) {
         });
       }
     }
-    return NextResponse.json({ ok: true, member });
+    return NextResponse.json({ ok: true, member, credentials: { email, password: memberPassword } });
   }
 
   if (action === 'assign_pt') {
