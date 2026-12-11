@@ -366,5 +366,230 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, expense: data });
   }
 
-  return NextResponse.json({ error: 'Action not supported in current Supabase mode' }, { status: 400 });
+  if (action === 'create_member') {
+    const fullName = String(body.full_name || '').trim();
+    const email = String(body.email || '').trim().toLowerCase();
+    const rawPhone = String(body.phone_whatsapp || '').replace(/\D/g, '');
+    const phone = rawPhone.length === 10 ? `91${rawPhone}` : rawPhone;
+    if (!fullName || !email || phone.length < 10) {
+      return NextResponse.json(
+        { error: 'Full name, email, and valid 10-digit WhatsApp number are required.' },
+        { status: 400 }
+      );
+    }
+
+    const tempPassword = `Gym@${Math.random().toString(36).slice(2, 10)}`;
+    const { data: created, error: authErr } = await adminDb.auth.admin.createUser({
+      email,
+      password: tempPassword,
+      email_confirm: true,
+      user_metadata: { full_name: fullName, phone_whatsapp: phone },
+    });
+    if (authErr || !created?.user) {
+      return NextResponse.json({ error: authErr?.message || 'Failed to create user' }, { status: 400 });
+    }
+
+    const userId = created.user.id;
+    const { data: member, error: profErr } = await adminDb
+      .from('profiles')
+      .upsert({
+        id: userId,
+        full_name: fullName,
+        email,
+        phone_whatsapp: phone,
+        role: 'member',
+      })
+      .select()
+      .single();
+    if (profErr) return NextResponse.json({ error: profErr.message }, { status: 400 });
+
+    if (body.package_id) {
+      const { data: pkg } = await adminDb
+        .from('packages')
+        .select('*')
+        .eq('id', body.package_id)
+        .single();
+      if (pkg) {
+        const nowIso = new Date().toISOString();
+        const mode = ['cash', 'card', 'upi'].includes(body.payment_mode) ? body.payment_mode : 'cash';
+        const { startDate, expiryDate } = calculateRenewalDates({
+          oldExpiryDate: null,
+          paidAtIso: nowIso,
+          durationDays: pkg.duration_days,
+        });
+        await adminDb.from('subscriptions').upsert(
+          {
+            user_id: userId,
+            package_id: pkg.id,
+            status: 'active',
+            start_date: startDate,
+            expiry_date: expiryDate,
+            is_frozen: false,
+            updated_at: nowIso,
+          },
+          { onConflict: 'user_id' }
+        );
+        await adminDb.from('payments').insert({
+          short_code: generateShortCode(),
+          user_id: userId,
+          package_id: pkg.id,
+          amount_inr: pkg.price_inr,
+          payment_mode: mode,
+          utr_number: `${mode.toUpperCase()}-DESK`,
+          status: 'approved',
+          paid_at: nowIso,
+          approved_at: nowIso,
+          approved_by: auth.userId || null,
+        });
+      }
+    }
+    return NextResponse.json({ ok: true, member });
+  }
+
+  if (action === 'assign_pt') {
+    const { data, error } = await adminDb
+      .from('pt_assignments')
+      .insert({
+        member_id: body.member_id,
+        trainer_id: body.trainer_id,
+        package_name: String(body.package_name || '12-Session PT').trim(),
+        total_sessions: Math.max(1, Number(body.total_sessions || 12)),
+        used_sessions: 0,
+        fee_inr: Math.max(1, Number(body.fee_inr || 5000)),
+      })
+      .select()
+      .single();
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true, pt: data });
+  }
+
+  if (action === 'increment_pt_session') {
+    const { data: pt, error: fetchErr } = await adminDb
+      .from('pt_assignments')
+      .select('*')
+      .eq('id', body.id)
+      .single();
+    if (fetchErr || !pt) return NextResponse.json({ error: 'PT assignment not found' }, { status: 404 });
+    const nextUsed = pt.used_sessions < pt.total_sessions ? pt.used_sessions + 1 : pt.used_sessions;
+    const { error } = await adminDb
+      .from('pt_assignments')
+      .update({ used_sessions: nextUsed, updated_at: new Date().toISOString() })
+      .eq('id', body.id);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (action === 'create_plan') {
+    const rawItems = String(body.items_text || '')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const [label, ...rest] = line.split(':');
+        return {
+          label: (label || 'Note').trim(),
+          details: (rest.join(':') || line).trim(),
+        };
+      });
+    const items =
+      rawItems.length > 0
+        ? rawItems
+        : [{ label: 'Overview', details: String(body.summary || 'Custom plan') }];
+    const { data, error } = await adminDb
+      .from('fitness_plans')
+      .insert({
+        title: String(body.title || '').trim(),
+        category: body.category === 'diet' ? 'diet' : 'workout',
+        goal: String(body.goal || 'General Fitness').trim(),
+        member_id: body.member_id || null,
+        summary: String(body.summary || '').trim(),
+        items,
+      })
+      .select()
+      .single();
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true, plan: data });
+  }
+
+  if (action === 'toggle_freeze') {
+    const { data: sub, error: subErr } = await adminDb
+      .from('subscriptions')
+      .select('*')
+      .eq('user_id', body.user_id)
+      .single();
+    if (subErr || !sub) {
+      return NextResponse.json({ error: 'Member has no active subscription.' }, { status: 404 });
+    }
+    const nextFrozen = !sub.is_frozen;
+    const { error } = await adminDb
+      .from('subscriptions')
+      .update({
+        is_frozen: nextFrozen,
+        freeze_reason: nextFrozen ? String(body.reason || 'Member requested pause') : null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', body.user_id);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true, isFrozen: nextFrozen });
+  }
+
+  if (action === 'record_manual_payment') {
+    const { data: pkg } = await adminDb
+      .from('packages')
+      .select('*')
+      .eq('id', body.package_id)
+      .single();
+    if (!pkg || !body.user_id) {
+      return NextResponse.json({ error: 'Member and package are required.' }, { status: 400 });
+    }
+    const { data: existingSub } = await adminDb
+      .from('subscriptions')
+      .select('expiry_date')
+      .eq('user_id', body.user_id)
+      .maybeSingle();
+
+    const nowIso = new Date().toISOString();
+    const mode = ['cash', 'card', 'upi'].includes(body.payment_mode) ? body.payment_mode : 'cash';
+    const { startDate, expiryDate } = calculateRenewalDates({
+      oldExpiryDate: existingSub?.expiry_date ?? null,
+      paidAtIso: nowIso,
+      durationDays: pkg.duration_days,
+    });
+
+    const { data: payment, error: payErr } = await adminDb
+      .from('payments')
+      .insert({
+        short_code: generateShortCode(),
+        user_id: body.user_id,
+        package_id: pkg.id,
+        amount_inr: pkg.price_inr,
+        payment_mode: mode,
+        utr_number: mode === 'cash' ? 'CASH-DESK' : String(body.utr_number || 'CARD-DESK'),
+        status: 'approved',
+        paid_at: nowIso,
+        approved_at: nowIso,
+        approved_by: auth.userId || null,
+      })
+      .select()
+      .single();
+    if (payErr) return NextResponse.json({ error: payErr.message }, { status: 400 });
+
+    const { error: subUpsertErr } = await adminDb.from('subscriptions').upsert(
+      {
+        user_id: body.user_id,
+        package_id: pkg.id,
+        status: 'active',
+        start_date: startDate,
+        expiry_date: expiryDate,
+        is_frozen: false,
+        updated_at: nowIso,
+      },
+      { onConflict: 'user_id' }
+    );
+    if (subUpsertErr) return NextResponse.json({ error: subUpsertErr.message }, { status: 400 });
+
+    return NextResponse.json({ ok: true, payment, expiryDate });
+  }
+
+  return NextResponse.json({ error: `Unknown action: ${action}` }, { status: 400 });
 }
