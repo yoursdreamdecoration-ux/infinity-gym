@@ -13,6 +13,11 @@ import makeWASocket, {
 } from 'baileys';
 import { mkdirSync, rmSync } from 'node:fs';
 import { runDailyExpiryReminders, scheduleDailyReminders } from './cron.js';
+import {
+  clearSupabaseAuthState,
+  isSupabaseAuthAvailable,
+  useSupabaseAuthState,
+} from './supabase-auth.js';
 
 const PORT = Number(process.env.PORT || 4000);
 const WORKER_SECRET = process.env.WORKER_API_SECRET || '';
@@ -144,9 +149,20 @@ async function startWhatsApp() {
       sock = null;
     }
 
-    mkdirSync(AUTH_DIR, { recursive: true });
     const logger = pino({ level: 'silent' });
-    const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
+    const useDbAuth = await isSupabaseAuthAvailable(supabase);
+    let state;
+    let saveCreds;
+    if (useDbAuth) {
+      ({ state, saveCreds } = await useSupabaseAuthState(supabase));
+      console.log('[WA] Using Supabase persistent auth state.');
+    } else {
+      mkdirSync(AUTH_DIR, { recursive: true });
+      ({ state, saveCreds } = await useMultiFileAuthState(AUTH_DIR));
+      console.warn(
+        '[WA] whatsapp_auth_state table not found in Supabase; falling back to local files (ephemeral on Render).'
+      );
+    }
     const { version } = await fetchLatestBaileysVersion();
 
     const currentSock = makeWASocket({
@@ -201,6 +217,7 @@ async function startWhatsApp() {
           connectionState.phone = null;
           connectionState.qrDataUrl = null;
           rmSync(AUTH_DIR, { recursive: true, force: true });
+          await clearSupabaseAuthState(supabase);
           reconnectTimer = setTimeout(() => startWhatsApp(), 1500);
         } else {
           const delay = statusCode === DisconnectReason.restartRequired ? 500 : 3000;
@@ -274,6 +291,7 @@ app.post('/logout', async (_req, res) => {
     // ignore
   }
   rmSync(AUTH_DIR, { recursive: true, force: true });
+  await clearSupabaseAuthState(supabase);
   connectionState = { connected: false, phone: null, qrDataUrl: null };
   setTimeout(() => startWhatsApp(), 1000);
   res.json({ ok: true });

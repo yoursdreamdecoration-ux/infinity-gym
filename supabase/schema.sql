@@ -73,6 +73,15 @@ create table if not exists public.gym_settings (
 alter table public.gym_settings
   add column if not exists landing_config jsonb;
 
+-- 8. Persistent WhatsApp Baileys Auth State (survives Render restarts/ephemeral disk)
+create table if not exists public.whatsapp_auth_state (
+  id text primary key,
+  value jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.whatsapp_auth_state enable row level security;
+
 -- 7. WhatsApp Logs
 create table if not exists public.whatsapp_logs (
   id uuid primary key default gen_random_uuid(),
