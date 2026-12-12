@@ -185,9 +185,9 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
 
       {/* Header Navigation */}
       <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-40 transition-[background-color,padding] duration-300 ${
           scrolled
-            ? 'border-b border-[#ffffff14] bg-[#0a0a0a]/95 py-3.5 backdrop-blur-md shadow-xl'
+            ? 'bg-[#0a0a0a] py-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.65)]'
             : 'bg-gradient-to-b from-black/80 via-black/40 to-transparent py-6 lg:py-8'
         }`}
       >
