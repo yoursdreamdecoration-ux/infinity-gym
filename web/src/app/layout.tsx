@@ -7,6 +7,7 @@ export const metadata: Metadata = {
     'Train hard at Infinity Gym. Modern equipment, professional coaching, flexible memberships, and smart QR check-in.',
   icons: {
     icon: '/infinity-logo.png',
+    shortcut: '/infinity-logo.png',
     apple: '/infinity-logo.png',
   },
 };
