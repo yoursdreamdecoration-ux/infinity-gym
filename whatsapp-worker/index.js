@@ -5,11 +5,13 @@ import pino from 'pino';
 import QRCode from 'qrcode';
 import { createClient } from '@supabase/supabase-js';
 import makeWASocket, {
+  Browsers,
   DisconnectReason,
   fetchLatestBaileysVersion,
+  makeCacheableSignalKeyStore,
   useMultiFileAuthState,
 } from 'baileys';
-import { rmSync } from 'node:fs';
+import { mkdirSync, rmSync } from 'node:fs';
 import { runDailyExpiryReminders, scheduleDailyReminders } from './cron.js';
 
 const PORT = Number(process.env.PORT || 4000);
@@ -24,6 +26,8 @@ const supabase = createClient(
 );
 
 let sock = null;
+let isStarting = false;
+let reconnectTimer = null;
 let connectionState = {
   connected: false,
   phone: null,
@@ -120,61 +124,107 @@ async function handleIncomingText(senderJid, text) {
 }
 
 async function startWhatsApp() {
-  const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
-  const { version } = await fetchLatestBaileysVersion();
+  if (isStarting) return;
+  isStarting = true;
 
-  sock = makeWASocket({
-    version,
-    auth: state,
-    logger: pino({ level: 'silent' }),
-    printQRInTerminal: true,
-  });
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
 
-  sock.ev.on('creds.update', saveCreds);
-
-  sock.ev.on('connection.update', async (update) => {
-    const { connection, lastDisconnect, qr } = update;
-
-    if (qr) {
-      connectionState.connected = false;
-      connectionState.qrDataUrl = await QRCode.toDataURL(qr, { width: 260, margin: 2 });
-      console.log('[WA] New QR code generated. Scan from Admin CRM -> WhatsApp Settings.');
+  try {
+    // Clean up any previous socket before opening a new one to prevent session conflicts (440)
+    if (sock) {
+      try {
+        sock.ev.removeAllListeners();
+        sock.end(undefined);
+      } catch {
+        // ignore cleanup errors
+      }
+      sock = null;
     }
 
-    if (connection === 'open') {
-      connectionState.connected = true;
-      connectionState.qrDataUrl = null;
-      connectionState.phone = sock.user?.id?.split(':')[0] || null;
-      console.log('[WA] Connected as', connectionState.phone);
-    }
+    mkdirSync(AUTH_DIR, { recursive: true });
+    const logger = pino({ level: 'silent' });
+    const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
+    const { version } = await fetchLatestBaileysVersion();
 
-    if (connection === 'close') {
-      connectionState.connected = false;
-      const statusCode = lastDisconnect?.error?.output?.statusCode;
-      const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
-      console.log('[WA] Connection closed. Reconnect:', shouldReconnect);
-      if (shouldReconnect) {
-        setTimeout(() => startWhatsApp(), 3000);
-      } else {
-        connectionState.phone = null;
+    const currentSock = makeWASocket({
+      version,
+      browser: Browsers.ubuntu('Chrome'),
+      auth: {
+        creds: state.creds,
+        keys: makeCacheableSignalKeyStore(state.keys, logger),
+      },
+      logger,
+      syncFullHistory: false,
+      markOnlineOnConnect: false,
+      generateHighQualityLinkPreview: false,
+    });
+    sock = currentSock;
+
+    currentSock.ev.on('creds.update', async () => {
+      try {
+        await saveCreds();
+      } catch (err) {
+        console.error('[WA] Failed to save creds:', err?.message || err);
+      }
+    });
+
+    currentSock.ev.on('connection.update', async (update) => {
+      if (sock !== currentSock) return;
+      const { connection, lastDisconnect, qr } = update;
+
+      if (qr) {
+        connectionState.connected = false;
+        connectionState.qrDataUrl = await QRCode.toDataURL(qr, { width: 260, margin: 2 });
+        console.log('[WA] New QR code generated. Scan from Admin CRM -> WhatsApp Settings.');
+      }
+
+      if (connection === 'open') {
+        connectionState.connected = true;
         connectionState.qrDataUrl = null;
+        connectionState.phone = currentSock.user?.id?.split(':')[0] || null;
+        console.log('[WA] Connected as', connectionState.phone);
       }
-    }
-  });
 
-  sock.ev.on('messages.upsert', async ({ messages, type }) => {
-    if (type !== 'notify') return;
-    for (const msg of messages) {
-      if (!msg.message) continue;
-      const text =
-        msg.message.conversation ||
-        msg.message.extendedTextMessage?.text ||
-        '';
-      if (text && msg.key.remoteJid) {
-        await handleIncomingText(msg.key.remoteJid, text);
+      if (connection === 'close') {
+        connectionState.connected = false;
+        const statusCode = lastDisconnect?.error?.output?.statusCode;
+        const isLoggedOut =
+          statusCode === DisconnectReason.loggedOut ||
+          statusCode === DisconnectReason.badSession;
+
+        console.log('[WA] Connection closed. Status:', statusCode, 'LoggedOut:', isLoggedOut);
+
+        if (isLoggedOut) {
+          connectionState.phone = null;
+          connectionState.qrDataUrl = null;
+          rmSync(AUTH_DIR, { recursive: true, force: true });
+          reconnectTimer = setTimeout(() => startWhatsApp(), 1500);
+        } else {
+          const delay = statusCode === DisconnectReason.restartRequired ? 500 : 3000;
+          reconnectTimer = setTimeout(() => startWhatsApp(), delay);
+        }
       }
-    }
-  });
+    });
+
+    currentSock.ev.on('messages.upsert', async ({ messages, type }) => {
+      if (type !== 'notify') return;
+      for (const msg of messages) {
+        if (!msg.message) continue;
+        const text =
+          msg.message.conversation ||
+          msg.message.extendedTextMessage?.text ||
+          '';
+        if (text && msg.key.remoteJid) {
+          await handleIncomingText(msg.key.remoteJid, text);
+        }
+      }
+    });
+  } finally {
+    isStarting = false;
+  }
 }
 
 const app = express();
