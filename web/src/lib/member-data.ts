@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
-import { createServerSupabase } from '@/lib/supabase/server';
+import { createAdminSupabase, createServerSupabase } from '@/lib/supabase/server';
 import { getDemoState, isDemoMode } from '@/lib/demo-store';
 import type {
   Checkin,
@@ -53,6 +53,8 @@ export async function getMemberPortalData(): Promise<MemberPortalData> {
 
   if (!user) redirect('/');
 
+  const adminDb = createAdminSupabase();
+
   const [
     { data: profile },
     { data: subscription },
@@ -60,6 +62,8 @@ export async function getMemberPortalData(): Promise<MemberPortalData> {
     { data: payments },
     { data: checkins },
     { data: settings },
+    { data: ptAssignments },
+    { data: fitnessPlans },
   ] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user.id).single(),
     supabase.from('subscriptions').select('*, packages(*)').eq('user_id', user.id).maybeSingle(),
@@ -81,6 +85,16 @@ export async function getMemberPortalData(): Promise<MemberPortalData> {
       .order('checkin_time', { ascending: false })
       .limit(10),
     supabase.from('gym_settings').select('*').eq('id', 1).single(),
+    adminDb
+      .from('pt_assignments')
+      .select('*, trainer:trainer_id(*)')
+      .eq('member_id', user.id)
+      .order('updated_at', { ascending: false }),
+    adminDb
+      .from('fitness_plans')
+      .select('*')
+      .or(`member_id.eq.${user.id},member_id.is.null`)
+      .order('created_at', { ascending: false }),
   ]);
 
   if (!profile) redirect('/');
@@ -101,7 +115,7 @@ export async function getMemberPortalData(): Promise<MemberPortalData> {
     payments: (payments as Payment[]) || [],
     checkins: (checkins as Checkin[]) || [],
     settings: fallbackSettings,
-    ptAssignments: [],
-    fitnessPlans: [],
+    ptAssignments: (ptAssignments as PtAssignment[]) || [],
+    fitnessPlans: (fitnessPlans as FitnessPlan[]) || [],
   };
 }
