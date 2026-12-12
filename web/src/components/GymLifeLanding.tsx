@@ -58,6 +58,9 @@ interface GymLifeLandingProps {
   config: LandingPageConfig;
   packages: GymPackage[];
   isDemo: boolean;
+  nextPath?: string;
+  initialAuthOpen?: boolean;
+  initialAuthMode?: 'login' | 'register';
 }
 
 function renderWhyIcon(icon: WhyChooseIcon) {
@@ -96,7 +99,14 @@ function renderHighlightedHeadline(headline: string, highlightWord: string) {
   );
 }
 
-export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps) {
+export function GymLifeLanding({
+  config,
+  packages,
+  isDemo,
+  nextPath,
+  initialAuthOpen = false,
+  initialAuthMode = 'login',
+}: GymLifeLandingProps) {
   const [heroIdx, setHeroIdx] = useState(0);
   const [teamPage, setTeamPage] = useState(0);
   const [scrolled, setScrolled] = useState(false);
@@ -104,8 +114,8 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [authModalOpen, setAuthModalOpen] = useState(initialAuthOpen);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>(initialAuthMode);
 
   const openAuth = (mode: 'login' | 'register') => {
     setAuthMode(mode);
@@ -952,7 +962,7 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
             >
               <X className="h-4 w-4" />
             </button>
-            <AuthCard packages={packages} initialMode={authMode} />
+            <AuthCard packages={packages} initialMode={authMode} nextPath={nextPath} />
           </div>
         </div>
       )}

@@ -9,9 +9,9 @@ import type { GymPackage } from '@/lib/types';
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; preview?: string }>;
+  searchParams: Promise<{ next?: string; preview?: string; register?: string }>;
 }) {
-  const { next, preview } = await searchParams;
+  const { next, preview, register } = await searchParams;
   const demo = isDemoMode();
   let packages: GymPackage[] = [];
 
@@ -56,5 +56,14 @@ export default async function HomePage({
 
   const landingConfig = await getLandingConfig();
 
-  return <GymLifeLanding config={landingConfig} packages={packages} isDemo={demo} />;
+  return (
+    <GymLifeLanding
+      config={landingConfig}
+      packages={packages}
+      isDemo={demo}
+      nextPath={next}
+      initialAuthOpen={Boolean(next || register === '1')}
+      initialAuthMode={register === '1' ? 'register' : 'login'}
+    />
+  );
 }
