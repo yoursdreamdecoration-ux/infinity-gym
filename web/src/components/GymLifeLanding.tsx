@@ -105,6 +105,13 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
   const [searchQuery, setSearchQuery] = useState('');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+
+  const openAuth = (mode: 'login' | 'register') => {
+    setAuthMode(mode);
+    setAuthModalOpen(true);
+    setMobileMenuOpen(false);
+  };
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -144,11 +151,18 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
     return () => clearInterval(timer);
   }, [slides.length]);
 
-  const handleLinkClick = (href: string, e?: React.MouseEvent) => {
+  const handleLinkClick = (href: string, e?: React.MouseEvent, label?: string) => {
+    if (href === '#register-modal') {
+      e?.preventDefault();
+      openAuth('register');
+      return;
+    }
     if (href === '#auth-modal') {
       e?.preventDefault();
-      setAuthModalOpen(true);
-      setMobileMenuOpen(false);
+      const isRegister = Boolean(
+        label && /register|join|appointment|enroll/i.test(label)
+      );
+      openAuth(isRegister ? 'register' : 'login');
       return;
     }
     setMobileMenuOpen(false);
@@ -292,23 +306,39 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
                 </a>
               )}
             </div>
-            <button
-              type="button"
-              onClick={() => setAuthModalOpen(true)}
-              className="font-oswald ml-2 bg-[#f36100] px-4 py-2 text-xs font-bold tracking-[1.2px] uppercase text-white transition-colors hover:bg-[#bf4b00]"
-            >
-              Member / Admin
-            </button>
+            <div className="ml-2 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => openAuth('login')}
+                className="font-oswald border border-white/25 bg-white/5 px-3.5 py-2 text-xs font-bold tracking-[1.2px] uppercase text-white transition-colors hover:border-[#f36100] hover:text-[#f36100]"
+              >
+                Login
+              </button>
+              <button
+                type="button"
+                onClick={() => openAuth('register')}
+                className="font-oswald bg-[#f36100] px-4 py-2 text-xs font-bold tracking-[1.2px] uppercase text-white transition-colors hover:bg-[#bf4b00]"
+              >
+                Register
+              </button>
+            </div>
           </div>
 
           {/* Mobile Hamburger */}
-          <div className="flex items-center gap-3 lg:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
             <button
               type="button"
-              onClick={() => setAuthModalOpen(true)}
-              className="font-oswald bg-[#f36100] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white"
+              onClick={() => openAuth('login')}
+              className="font-oswald border border-white/25 px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-white"
             >
               Login
+            </button>
+            <button
+              type="button"
+              onClick={() => openAuth('register')}
+              className="font-oswald bg-[#f36100] px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-white"
+            >
+              Register
             </button>
             <button
               type="button"
@@ -415,18 +445,18 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
             >
               <a
                 href={currentSlide.ctaHref}
-                onClick={(e) => handleLinkClick(currentSlide.ctaHref, e)}
+                onClick={(e) => handleLinkClick(currentSlide.ctaHref, e, currentSlide.ctaText)}
                 className="font-oswald inline-block bg-[#bf4b00] px-8 py-4 text-sm font-bold tracking-[1.5px] uppercase text-white transition-all duration-300 hover:bg-[#f36100] hover:shadow-[0_0_25px_rgba(243,97,0,0.45)]"
               >
                 {currentSlide.ctaText}
               </a>
               <button
                 type="button"
-                onClick={() => setAuthModalOpen(true)}
+                onClick={() => openAuth('register')}
                 className="font-oswald inline-flex items-center gap-2 border-2 border-[#f36100] bg-transparent px-7 py-3.5 text-sm font-bold tracking-[1.5px] uppercase text-white transition-colors hover:bg-[#f36100]"
               >
                 <Sparkles className="h-4 w-4" />
-                {isDemo ? 'Try Live Demo' : 'Member Portal'}
+                {isDemo ? 'Try Live Demo' : 'Join Now'}
               </button>
             </motion.div>
           </div>
@@ -579,7 +609,7 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
           </p>
           <a
             href={config.banner.ctaHref}
-            onClick={(e) => handleLinkClick(config.banner.ctaHref, e)}
+            onClick={(e) => handleLinkClick(config.banner.ctaHref, e, config.banner.ctaText)}
             className="font-oswald inline-block border-2 border-[#f36100] bg-transparent px-9 py-3.5 text-sm font-bold tracking-[1.5px] uppercase text-white transition-colors duration-300 hover:bg-[#f36100]"
           >
             {config.banner.ctaText}
@@ -640,7 +670,7 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
 
             <a
               href={config.team.ctaHref}
-              onClick={(e) => handleLinkClick(config.team.ctaHref, e)}
+              onClick={(e) => handleLinkClick(config.team.ctaHref, e, config.team.ctaText)}
               className="font-oswald inline-block border-2 border-[#f36100] px-7 py-3 text-sm font-bold tracking-[1.5px] uppercase text-white transition-colors hover:bg-[#f36100]"
             >
               {config.team.ctaText}
@@ -920,7 +950,7 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
       {/* MEMBER / ADMIN AUTH MODAL */}
       {authModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-[3px]"
           onClick={() => setAuthModalOpen(false)}
         >
           <div
@@ -935,7 +965,7 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
             >
               <X className="h-4 w-4" />
             </button>
-            <AuthCard packages={packages} />
+            <AuthCard packages={packages} initialMode={authMode} />
           </div>
         </div>
       )}

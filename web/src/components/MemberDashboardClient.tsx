@@ -72,7 +72,7 @@ export function MemberDashboardClient({
   }
 
   const badgeColors = {
-    active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    active: 'bg-orange-500/15 text-orange-400 border-orange-500/30',
     grace_period: 'bg-amber-50 text-amber-700 border-amber-200',
     expired: 'bg-rose-50 text-rose-700 border-rose-200',
     pending: 'bg-slate-100 text-slate-600 border-slate-200',
@@ -84,7 +84,7 @@ export function MemberDashboardClient({
       <div className="space-y-6">
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f36100] text-white shadow-sm">
               <Dumbbell className="h-5 w-5" />
             </div>
             <div>
@@ -106,7 +106,7 @@ export function MemberDashboardClient({
           <a
             href="#status"
             onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-2.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white shadow-sm"
+            className="flex items-center gap-2.5 rounded-xl bg-[#f36100] px-3 py-2.5 text-xs font-semibold text-white shadow-sm"
           >
             <LayoutDashboard className="h-4 w-4" />
             <span>Membership</span>
@@ -132,7 +132,7 @@ export function MemberDashboardClient({
             onClick={() => setMobileMenuOpen(false)}
             className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           >
-            <QrCode className="h-4 w-4 text-emerald-600" />
+            <QrCode className="h-4 w-4 text-orange-600" />
             <span>Gym Check-In</span>
           </Link>
         </nav>
@@ -142,7 +142,7 @@ export function MemberDashboardClient({
         {profile.role === 'admin' && (
           <Link
             href="/admin"
-            className="flex w-full items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+            className="flex w-full items-center gap-2 rounded-xl border border-orange-500/30 bg-orange-500/15 px-3 py-2 text-xs font-semibold text-orange-400 hover:bg-orange-500/25"
           >
             <ShieldCheck className="h-4 w-4" />
             <span>Admin CRM</span>
@@ -201,7 +201,7 @@ export function MemberDashboardClient({
           </div>
           <Link
             href={`/checkin?token=${encodeURIComponent(settings.desk_qr_token)}`}
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-[#f36100] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#bf4b00]"
           >
             <QrCode className="h-4 w-4" />
             Gym Check-In
@@ -278,7 +278,7 @@ export function MemberDashboardClient({
         {ptAssignments.length > 0 && (
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center gap-2">
-              <UserCheck className="h-5 w-5 text-emerald-600" />
+              <UserCheck className="h-5 w-5 text-orange-600" />
               <h2 className="text-base font-bold text-slate-900">My Personal Training</h2>
             </div>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -288,7 +288,7 @@ export function MemberDashboardClient({
                   <div key={pt.id} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
                     <div className="flex items-center justify-between gap-2">
                       <div className="font-semibold text-slate-900">{pt.package_name}</div>
-                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                      <span className="rounded-full bg-orange-500/15 px-2.5 py-0.5 text-xs font-semibold text-orange-400">
                         {pt.used_sessions} / {pt.total_sessions} sessions
                       </span>
                     </div>
@@ -296,7 +296,7 @@ export function MemberDashboardClient({
                       Coach: <span className="font-medium text-slate-700">{pt.trainer?.full_name}</span> ({pt.trainer?.specialty})
                     </p>
                     <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200">
-                      <div className="h-full rounded-full bg-emerald-600" style={{ width: `${pct}%` }} />
+                      <div className="h-full rounded-full bg-[#f36100]" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
@@ -313,7 +313,7 @@ export function MemberDashboardClient({
               {fitnessPlans.map((plan) => (
                 <div key={plan.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 capitalize">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/15 px-2.5 py-1 text-xs font-semibold text-orange-400 capitalize">
                       {plan.category === 'workout' ? (
                         <Flame className="h-3.5 w-3.5" />
                       ) : (
@@ -376,7 +376,7 @@ export function MemberDashboardClient({
                     <span
                       className={`rounded-full px-2.5 py-0.5 font-semibold capitalize ${
                         p.status === 'approved'
-                          ? 'bg-emerald-50 text-emerald-700'
+                          ? 'bg-orange-500/15 text-orange-400'
                           : p.status === 'rejected'
                             ? 'bg-rose-50 text-rose-700'
                             : 'bg-amber-50 text-amber-700'
@@ -406,7 +406,7 @@ export function MemberDashboardClient({
                     <div className="text-slate-700">
                       {new Date(c.checkin_time).toLocaleString()}
                     </div>
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700 capitalize">
+                    <span className="rounded-full bg-orange-500/15 px-2.5 py-0.5 font-semibold text-orange-400 capitalize">
                       {c.status_at_checkin.replace('_', ' ')}
                     </span>
                   </div>

@@ -16,7 +16,7 @@ export default async function MemberPlansPage() {
           {fitnessPlans.map((plan) => (
             <div key={plan.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 capitalize">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/15 px-2.5 py-1 text-xs font-semibold text-orange-400 capitalize">
                   {plan.category === 'workout' ? (
                     <Flame className="h-3.5 w-3.5" />
                   ) : (

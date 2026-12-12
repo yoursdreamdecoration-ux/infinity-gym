@@ -15,8 +15,8 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: #0a0a0a;
+  color: #ffffff;
 }
 
 .font-oswald {
@@ -25,6 +25,66 @@ body {
 
 .font-mulish {
   font-family: 'Mulish', sans-serif;
+}
+
+/* Unified Dark + Orange GymLife Theme for Admin, Member Dashboard & Check-In */
+.portal-theme {
+  background-color: #0a0a0a !important;
+  color: #ffffff !important;
+}
+
+.portal-theme .bg-white,
+.portal-theme .bg-white\/90 {
+  background-color: #151515 !important;
+}
+
+.portal-theme .bg-slate-50,
+.portal-theme .bg-slate-50\/50,
+.portal-theme .bg-slate-50\/60,
+.portal-theme .bg-slate-50\/70 {
+  background-color: #1c1c1c !important;
+}
+
+.portal-theme .bg-slate-100 {
+  background-color: #252525 !important;
+}
+
+.portal-theme .border-slate-200,
+.portal-theme .border-slate-200\/80,
+.portal-theme .border-slate-100 {
+  border-color: #2e2e2e !important;
+}
+
+.portal-theme .text-slate-900,
+.portal-theme .text-slate-800 {
+  color: #ffffff !important;
+}
+
+.portal-theme .text-slate-700 {
+  color: #e0e0e0 !important;
+}
+
+.portal-theme .text-slate-600,
+.portal-theme .text-slate-500 {
+  color: #a9a9a9 !important;
+}
+
+.portal-theme .text-slate-400 {
+  color: #8c8c8c !important;
+}
+
+.portal-theme input,
+.portal-theme select,
+.portal-theme textarea {
+  background-color: #0a0a0a !important;
+  color: #ffffff !important;
+  border-color: #333333 !important;
+}
+
+.portal-theme input:focus,
+.portal-theme select:focus,
+.portal-theme textarea:focus {
+  border-color: #f36100 !important;
 }
 
 @keyframes popIn {

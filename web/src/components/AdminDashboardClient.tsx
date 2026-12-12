@@ -392,7 +392,7 @@ export function AdminDashboardClient({
       <div className="space-y-6">
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f36100] text-white shadow-sm">
               <Dumbbell className="h-5 w-5" />
             </div>
             <div>
@@ -423,7 +423,7 @@ export function AdminDashboardClient({
                 }}
                 className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
                   active
-                    ? 'bg-emerald-600 text-white shadow-sm'
+                    ? 'bg-[#f36100] text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
@@ -434,7 +434,7 @@ export function AdminDashboardClient({
                 {t.badge ? (
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                      active ? 'bg-white text-emerald-700' : 'bg-emerald-100 text-emerald-700'
+                      active ? 'bg-white text-orange-400' : 'bg-orange-500/25 text-orange-400'
                     }`}
                   >
                     {t.badge}
@@ -466,7 +466,7 @@ export function AdminDashboardClient({
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50/60 text-slate-900">
+    <div className="portal-theme flex min-h-screen bg-[#0a0a0a] text-white">
       {/* Desktop Left Sidebar */}
       <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white md:sticky md:top-0 md:block md:h-screen">
         {SidebarContent}
@@ -505,16 +505,16 @@ export function AdminDashboardClient({
               </p>
             </div>
           </div>
-          <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+          <span className="rounded-full bg-orange-500/15 px-2.5 py-1 text-[11px] font-semibold text-orange-400">
             Owner Mode
           </span>
         </div>
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 space-y-6">
           {toast && (
-            <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <div className="flex items-center justify-between rounded-xl border border-orange-500/30 bg-orange-500/15 px-4 py-3 text-sm text-orange-300">
               <span>{toast}</span>
-              <button onClick={() => setToast(null)} className="text-xs font-semibold text-emerald-700 hover:underline">
+              <button onClick={() => setToast(null)} className="text-xs font-semibold text-orange-400 hover:underline">
                 Dismiss
               </button>
             </div>
@@ -529,7 +529,7 @@ export function AdminDashboardClient({
                 <div className="mt-1 text-2xl font-extrabold text-slate-900">
                   ₹{totalRevenue.toLocaleString()}
                 </div>
-                <div className="mt-1 text-[11px] text-emerald-600">
+                <div className="mt-1 text-[11px] text-orange-600">
                   Plans + PT Packages
                 </div>
               </div>
@@ -542,7 +542,7 @@ export function AdminDashboardClient({
               </div>
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div className="text-xs font-medium text-slate-500">Net Profit</div>
-                <div className={`mt-1 text-2xl font-extrabold ${netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                <div className={`mt-1 text-2xl font-extrabold ${netProfit >= 0 ? 'text-orange-600' : 'text-rose-600'}`}>
                   ₹{netProfit.toLocaleString()}
                 </div>
                 <div className="mt-1 text-[11px] text-slate-400">Revenue − Expenses</div>
@@ -588,13 +588,13 @@ export function AdminDashboardClient({
                     value={expTitle}
                     onChange={(e) => setExpTitle(e.target.value)}
                     placeholder="Expense title (e.g. Electricity Bill)"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-orange-500 focus:bg-white focus:outline-none"
                   />
                   <div className="grid grid-cols-2 gap-3">
                     <select
                       value={expCat}
                       onChange={(e) => setExpCat(e.target.value as ExpenseCategory)}
-                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:border-orange-500 focus:bg-white focus:outline-none"
                     >
                       <option value="Rent">Rent</option>
                       <option value="Utilities">Utilities</option>
@@ -610,18 +610,18 @@ export function AdminDashboardClient({
                       value={expAmount}
                       onChange={(e) => setExpAmount(e.target.value)}
                       placeholder="Amount (₹)"
-                      className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                      className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-orange-500 focus:bg-white focus:outline-none"
                     />
                   </div>
                   <input
                     value={expNotes}
                     onChange={(e) => setExpNotes(e.target.value)}
                     placeholder="Optional notes"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-orange-500 focus:bg-white focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#f36100] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#bf4b00]"
                   >
                     <Plus className="h-4 w-4" />
                     Add Expense
@@ -715,7 +715,7 @@ export function AdminDashboardClient({
                 </select>
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#f36100] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#bf4b00]"
                 >
                   <IndianRupee className="h-4 w-4" />
                   Collect &amp; Activate
@@ -737,18 +737,18 @@ export function AdminDashboardClient({
                     <div
                       key={p.id}
                       className={`flex flex-col gap-4 rounded-2xl border bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between ${
-                        highlighted ? 'border-emerald-500 ring-1 ring-emerald-500' : 'border-slate-200'
+                        highlighted ? 'border-orange-500 ring-1 ring-orange-500' : 'border-slate-200'
                       }`}
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-lg bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                          <span className="rounded-lg bg-orange-500/15 px-2.5 py-0.5 text-xs font-bold text-orange-400">
                             {p.short_code}
                           </span>
                           <span className="text-base font-bold text-slate-900">
                             {p.profiles?.full_name || 'Member'}
                           </span>
-                          <span className="text-sm font-bold text-emerald-600">₹{p.amount_inr}</span>
+                          <span className="text-sm font-bold text-orange-600">₹{p.amount_inr}</span>
                         </div>
                         <div className="text-xs text-slate-500">
                           Plan: <span className="font-medium text-slate-700">{p.packages?.name}</span> • WhatsApp:{' '}
@@ -764,7 +764,7 @@ export function AdminDashboardClient({
                                 href={p.screenshot_url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="font-semibold text-emerald-600 underline"
+                                className="font-semibold text-orange-600 underline"
                               >
                                 View Screenshot
                               </a>
@@ -777,7 +777,7 @@ export function AdminDashboardClient({
                         <button
                           disabled={busyId === p.id}
                           onClick={() => handlePaymentDecision(p.id, 'approve')}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#f36100] px-4 py-2 text-xs font-semibold text-white hover:bg-[#bf4b00] disabled:opacity-50"
                         >
                           {busyId === p.id ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -818,7 +818,7 @@ export function AdminDashboardClient({
                       <span
                         className={`rounded-full px-2.5 py-0.5 font-semibold capitalize ${
                           p.status === 'approved'
-                            ? 'bg-emerald-50 text-emerald-700'
+                            ? 'bg-orange-500/15 text-orange-400'
                             : 'bg-rose-50 text-rose-700'
                         }`}
                       >
@@ -919,7 +919,7 @@ export function AdminDashboardClient({
                   </select>
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#f36100] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#bf4b00]"
                   >
                     <Plus className="h-4 w-4" />
                     Add Member
@@ -935,7 +935,7 @@ export function AdminDashboardClient({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search members by name, email, or WhatsApp..."
-                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-orange-500 focus:outline-none"
               />
             </div>
 
@@ -953,7 +953,7 @@ export function AdminDashboardClient({
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           st.code === 'active'
-                            ? 'bg-emerald-50 text-emerald-700'
+                            ? 'bg-orange-500/15 text-orange-400'
                             : st.code === 'grace_period'
                               ? 'bg-amber-50 text-amber-700'
                               : st.code === 'frozen'
@@ -982,7 +982,7 @@ export function AdminDashboardClient({
                       >
                         {subscription.is_frozen ? (
                           <>
-                            <PlayCircle className="h-3.5 w-3.5 text-emerald-600" />
+                            <PlayCircle className="h-3.5 w-3.5 text-orange-600" />
                             Resume Plan
                           </>
                         ) : (
@@ -1030,7 +1030,7 @@ export function AdminDashboardClient({
                           <span
                             className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                               st.code === 'active'
-                                ? 'bg-emerald-50 text-emerald-700'
+                                ? 'bg-orange-500/15 text-orange-400'
                                 : st.code === 'grace_period'
                                   ? 'bg-amber-50 text-amber-700'
                                   : st.code === 'frozen'
@@ -1138,7 +1138,7 @@ export function AdminDashboardClient({
                 />
                 <button
                   type="submit"
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#f36100] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#bf4b00]"
                 >
                   <UserPlus className="h-4 w-4" />
                   Save Lead
@@ -1159,7 +1159,7 @@ export function AdminDashboardClient({
                       <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
                         {lead.source}
                       </span>
-                      <span className="text-xs text-emerald-700 font-medium">{lead.goal}</span>
+                      <span className="text-xs text-orange-400 font-medium">{lead.goal}</span>
                     </div>
                     <div className="mt-1 text-xs text-slate-500">
                       {lead.phone} • Follow-up: {lead.follow_up_date}
@@ -1244,7 +1244,7 @@ export function AdminDashboardClient({
                   />
                   <button
                     type="submit"
-                    className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                    className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#f36100] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#bf4b00]"
                   >
                     <Plus className="h-4 w-4" />
                     Add Trainer
@@ -1318,7 +1318,7 @@ export function AdminDashboardClient({
                   </div>
                   <button
                     type="submit"
-                    className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                    className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#f36100] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#bf4b00]"
                   >
                     <UserCheck className="h-4 w-4" />
                     Assign PT Package
@@ -1342,12 +1342,12 @@ export function AdminDashboardClient({
                             {pt.package_name} • Coach: {pt.trainer?.full_name}
                           </div>
                         </div>
-                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                        <span className="rounded-full bg-orange-500/15 px-2.5 py-0.5 text-xs font-bold text-orange-400">
                           ₹{pt.fee_inr.toLocaleString()}
                         </span>
                       </div>
                       <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
-                        <div className="h-full rounded-full bg-emerald-600" style={{ width: `${pct}%` }} />
+                        <div className="h-full rounded-full bg-[#f36100]" style={{ width: `${pct}%` }} />
                       </div>
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-semibold text-slate-700">
@@ -1361,7 +1361,7 @@ export function AdminDashboardClient({
                               'PT session logged.'
                             )
                           }
-                          className="rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-40"
+                          className="rounded-lg bg-[#f36100] px-3 py-1 text-xs font-semibold text-white hover:bg-[#bf4b00] disabled:opacity-40"
                         >
                           +1 Session
                         </button>
@@ -1377,7 +1377,7 @@ export function AdminDashboardClient({
               {trainers.map((t) => (
                 <div key={t.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                   <div className="font-bold text-slate-900">{t.full_name}</div>
-                  <div className="text-xs text-emerald-700 font-medium">{t.specialty}</div>
+                  <div className="text-xs text-orange-400 font-medium">{t.specialty}</div>
                   <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
                     <span>{t.phone}</span>
                     <span className="font-semibold text-slate-700">{t.commission_pct}% commission</span>
@@ -1466,7 +1466,7 @@ export function AdminDashboardClient({
                 />
                 <button
                   type="submit"
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#f36100] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#bf4b00]"
                 >
                   <Plus className="h-4 w-4" />
                   Publish Plan
@@ -1478,7 +1478,7 @@ export function AdminDashboardClient({
               {fitnessPlans.map((plan) => (
                 <div key={plan.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 capitalize">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/15 px-2.5 py-1 text-xs font-semibold text-orange-400 capitalize">
                       {plan.category === 'workout' ? (
                         <Flame className="h-3.5 w-3.5" />
                       ) : (
@@ -1520,7 +1520,7 @@ export function AdminDashboardClient({
               <p className="mt-3 break-all text-[11px] text-slate-500">{deskCheckinUrl}</p>
               <button
                 onClick={() => window.print()}
-                className="mt-4 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                className="mt-4 rounded-xl bg-[#f36100] px-4 py-2 text-xs font-semibold text-white hover:bg-[#bf4b00]"
               >
                 Print Desk QR
               </button>
@@ -1548,7 +1548,7 @@ export function AdminDashboardClient({
                       <span
                         className={`rounded-full px-2.5 py-0.5 font-semibold capitalize ${
                           c.status_at_checkin === 'active'
-                            ? 'bg-emerald-50 text-emerald-700'
+                            ? 'bg-orange-500/15 text-orange-400'
                             : 'bg-amber-50 text-amber-700'
                         }`}
                       >
@@ -1599,7 +1599,7 @@ export function AdminDashboardClient({
                 />
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#f36100] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#bf4b00]"
                 >
                   <Plus className="h-4 w-4" />
                   Add Package
@@ -1621,7 +1621,7 @@ export function AdminDashboardClient({
                       onClick={() => handleTogglePackage(pkg)}
                       className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
                         pkg.is_active
-                          ? 'bg-emerald-100 text-emerald-700'
+                          ? 'bg-orange-500/25 text-orange-400'
                           : 'bg-slate-200 text-slate-600'
                       }`}
                     >
@@ -1677,7 +1677,7 @@ export function AdminDashboardClient({
                 <button
                   type="submit"
                   disabled={savingSettings}
-                  className="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                  className="w-full rounded-xl bg-[#f36100] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#bf4b00] disabled:opacity-50"
                 >
                   {savingSettings ? 'Saving...' : 'Save Settings'}
                 </button>
@@ -1688,14 +1688,14 @@ export function AdminDashboardClient({
                   <h3 className="text-base font-bold text-slate-900">WhatsApp Connection</h3>
                   <p className="text-xs text-slate-500">
                     Link WhatsApp to send auto-reminders &amp; approve payments via{' '}
-                    <code className="text-emerald-700 font-semibold">APPROVE PAY-XXXX</code>.
+                    <code className="text-orange-400 font-semibold">APPROVE PAY-XXXX</code>.
                   </p>
                 </div>
 
                 {waStatus.connected ? (
                   <div className="my-6 space-y-2">
-                    <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
-                    <div className="text-sm font-bold text-emerald-700">WhatsApp Connected</div>
+                    <CheckCircle2 className="mx-auto h-12 w-12 text-orange-600" />
+                    <div className="text-sm font-bold text-orange-400">WhatsApp Connected</div>
                     {waStatus.phone && (
                       <div className="text-xs text-slate-500">Phone: +{waStatus.phone}</div>
                     )}
@@ -1787,7 +1787,7 @@ export function AdminDashboardClient({
                     <h2 className="text-base font-bold text-slate-900">
                       Send WhatsApp Message (Members &amp; Leads)
                     </h2>
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                    <span className="rounded-full bg-orange-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-orange-400">
                       4–12s anti-ban queue
                     </span>
                   </div>
@@ -1921,7 +1921,7 @@ export function AdminDashboardClient({
                           const tpl = activeCategory.templates[waTemplateIdx] || activeCategory.templates[0];
                           setWaMessageText(fillTemplate(tpl));
                         }}
-                        className="text-xs font-semibold text-emerald-600 hover:underline"
+                        className="text-xs font-semibold text-orange-600 hover:underline"
                       >
                         Fill with Recipient Details
                       </button>
@@ -1930,7 +1930,7 @@ export function AdminDashboardClient({
                       rows={5}
                       value={waMessageText}
                       onChange={(e) => setWaMessageText(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900 focus:border-orange-500 focus:bg-white focus:outline-none"
                     />
                   </div>
 
@@ -1961,7 +1961,7 @@ export function AdminDashboardClient({
                         setWaSending(false);
                       }
                     }}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#f36100] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#bf4b00] disabled:opacity-50"
                   >
                     {waSending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                     Send WhatsApp Message
@@ -1973,14 +1973,14 @@ export function AdminDashboardClient({
                   <div className="w-full space-y-1.5">
                     <h3 className="text-base font-bold text-slate-900">WhatsApp Connection</h3>
                     <p className="text-xs text-slate-500">
-                      Auto-reminders &amp; <code className="font-semibold text-emerald-700">APPROVE PAY-XXXX</code> run through this link.
+                      Auto-reminders &amp; <code className="font-semibold text-orange-400">APPROVE PAY-XXXX</code> run through this link.
                     </p>
                   </div>
 
                   {waStatus.connected ? (
                     <div className="my-6 space-y-2">
-                      <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
-                      <div className="text-sm font-bold text-emerald-700">WhatsApp Connected</div>
+                      <CheckCircle2 className="mx-auto h-12 w-12 text-orange-600" />
+                      <div className="text-sm font-bold text-orange-400">WhatsApp Connected</div>
                       {waStatus.phone && (
                         <div className="text-xs text-slate-500">Phone: +{waStatus.phone}</div>
                       )}
@@ -2042,7 +2042,7 @@ export function AdminDashboardClient({
                       className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs space-y-3"
                     >
                       <div>
-                        <div className="font-bold text-emerald-700">Template #{idx + 1}</div>
+                        <div className="font-bold text-orange-400">Template #{idx + 1}</div>
                         <p className="mt-1 whitespace-pre-line text-slate-700 line-clamp-4">{tpl}</p>
                       </div>
                       <button
@@ -2051,7 +2051,7 @@ export function AdminDashboardClient({
                           setWaTemplateIdx(idx);
                           setWaMessageText(fillTemplate(tpl));
                         }}
-                        className="w-full rounded-lg border border-emerald-200 bg-white py-1.5 font-semibold text-emerald-700 hover:bg-emerald-50"
+                        className="w-full rounded-lg border border-orange-500/30 bg-white py-1.5 font-semibold text-orange-400 hover:bg-orange-500/15"
                       >
                         Use &amp; Edit Template
                       </button>
@@ -2074,7 +2074,7 @@ export function AdminDashboardClient({
                       >
                         <div className="min-w-0">
                           <span className="font-semibold text-slate-900">{log.phone}</span> •{' '}
-                          <span className="text-emerald-700 font-medium">{log.message_type}</span>
+                          <span className="text-orange-400 font-medium">{log.message_type}</span>
                           <div className="truncate text-slate-500">{log.message_preview}</div>
                         </div>
                         <div className="shrink-0 text-[11px] text-slate-400">

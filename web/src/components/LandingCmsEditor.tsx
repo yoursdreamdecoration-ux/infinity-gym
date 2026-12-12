@@ -36,7 +36,7 @@ const SECTION_TABS: { key: CmsSection; label: string }[] = [
 ];
 
 const inputCls =
-  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none';
+  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none';
 const labelCls = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600';
 
 export function LandingCmsEditor({
@@ -113,7 +113,7 @@ export function LandingCmsEditor({
             type="button"
             disabled={saving}
             onClick={() => saveConfig(false)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#f36100] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#bf4b00] disabled:opacity-60"
           >
             {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
             Save Changes
@@ -125,7 +125,7 @@ export function LandingCmsEditor({
         <div
           className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm ${
             statusMsg.type === 'ok'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+              ? 'border-orange-500/30 bg-orange-500/15 text-orange-300'
               : 'border-rose-200 bg-rose-50 text-rose-800'
           }`}
         >
@@ -342,7 +342,7 @@ export function LandingCmsEditor({
                     ],
                   })
                 }
-                className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                className="inline-flex items-center gap-1 rounded-lg bg-orange-500/15 px-3 py-1.5 text-xs font-semibold text-orange-400 hover:bg-orange-500/25"
               >
                 <Plus className="h-3.5 w-3.5" /> Add Slide
               </button>
@@ -594,7 +594,7 @@ export function LandingCmsEditor({
                     },
                   })
                 }
-                className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                className="inline-flex items-center gap-1 rounded-lg bg-orange-500/15 px-3 py-1.5 text-xs font-semibold text-orange-400 hover:bg-orange-500/25"
               >
                 <Plus className="h-3.5 w-3.5" /> Add Class
               </button>
@@ -875,7 +875,7 @@ export function LandingCmsEditor({
                     },
                   })
                 }
-                className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                className="inline-flex items-center gap-1 rounded-lg bg-orange-500/15 px-3 py-1.5 text-xs font-semibold text-orange-400 hover:bg-orange-500/25"
               >
                 <Plus className="h-3.5 w-3.5" /> Add Photo
               </button>
@@ -996,7 +996,7 @@ export function LandingCmsEditor({
                     },
                   })
                 }
-                className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                className="inline-flex items-center gap-1 rounded-lg bg-orange-500/15 px-3 py-1.5 text-xs font-semibold text-orange-400 hover:bg-orange-500/25"
               >
                 <Plus className="h-3.5 w-3.5" /> Add Team Member
               </button>

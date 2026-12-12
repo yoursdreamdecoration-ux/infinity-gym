@@ -29,7 +29,7 @@ export default async function MemberHistoryPage() {
                   <span
                     className={`rounded-full px-2.5 py-0.5 font-semibold capitalize ${
                       p.status === 'approved'
-                        ? 'bg-emerald-50 text-emerald-700'
+                        ? 'bg-orange-500/15 text-orange-400'
                         : p.status === 'rejected'
                           ? 'bg-rose-50 text-rose-700'
                           : 'bg-amber-50 text-amber-700'
@@ -59,7 +59,7 @@ export default async function MemberHistoryPage() {
                   <div className="text-slate-700">
                     {new Date(c.checkin_time).toLocaleString()}
                   </div>
-                  <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700 capitalize">
+                  <span className="rounded-full bg-orange-500/15 px-2.5 py-0.5 font-semibold text-orange-400 capitalize">
                     {c.status_at_checkin.replace('_', ' ')}
                   </span>
                 </div>

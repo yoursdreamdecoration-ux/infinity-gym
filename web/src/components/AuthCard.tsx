@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import type { GymPackage } from '@/lib/types';
@@ -9,12 +9,19 @@ import { Dumbbell, Loader2 } from 'lucide-react';
 export function AuthCard({
   packages,
   nextPath,
+  initialMode = 'login',
 }: {
   packages: GymPackage[];
   nextPath?: string;
+  initialMode?: 'login' | 'register';
 }) {
   const router = useRouter();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register'>(initialMode);
+
+  useEffect(() => {
+    setMode(initialMode);
+    setError(null);
+  }, [initialMode]);
   const [fullName, setFullName] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [email, setEmail] = useState('');
@@ -171,26 +178,28 @@ export function AuthCard({
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60">
+    <div className="w-full max-w-md rounded-2xl border border-white/20 bg-[#0a0a0a]/70 p-6 text-white shadow-[0_24px_64px_rgba(0,0,0,0.7)] backdrop-blur-xl">
       <div className="flex items-center gap-2.5">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+        <div className="flex h-10 w-10 items-center justify-center rounded-sm bg-[#f36100] text-white shadow-sm">
           <Dumbbell className="h-5 w-5" />
         </div>
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Infinity Gym</h2>
-          <p className="text-xs text-slate-500">Member Portal &amp; CRM</p>
+          <h2 className="font-oswald text-xl font-bold uppercase tracking-wider text-white">
+            Infinity <span className="text-[#f36100]">Gym</span>
+          </h2>
+          <p className="text-xs text-white/60">Member Portal &amp; CRM</p>
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+      <div className="mt-5 grid grid-cols-2 rounded-xl border border-white/10 bg-white/5 p-1">
         <button
           type="button"
           onClick={() => {
             setMode('login');
             setError(null);
           }}
-          className={`rounded-lg py-2 text-sm font-semibold transition ${
-            mode === 'login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
+          className={`font-oswald rounded-lg py-2 text-sm font-semibold uppercase tracking-wider transition ${
+            mode === 'login' ? 'bg-[#f36100] text-white shadow-sm' : 'text-white/60 hover:text-white'
           }`}
         >
           Login
@@ -201,8 +210,8 @@ export function AuthCard({
             setMode('register');
             setError(null);
           }}
-          className={`rounded-lg py-2 text-sm font-semibold transition ${
-            mode === 'register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
+          className={`font-oswald rounded-lg py-2 text-sm font-semibold uppercase tracking-wider transition ${
+            mode === 'register' ? 'bg-[#f36100] text-white shadow-sm' : 'text-white/60 hover:text-white'
           }`}
         >
           Register (Email)
@@ -213,18 +222,18 @@ export function AuthCard({
         {mode === 'register' && (
           <>
             <div>
-              <label className="block text-xs font-medium text-slate-600">Full Name</label>
+              <label className="block text-xs font-medium text-white/75">Full Name</label>
               <input
                 type="text"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Rahul Sharma"
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#f36100] focus:bg-white/15 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600">
+              <label className="block text-xs font-medium text-white/75">
                 WhatsApp Number (for reminders &amp; ID activation)
               </label>
               <input
@@ -233,26 +242,26 @@ export function AuthCard({
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value)}
                 placeholder="9876543210"
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#f36100] focus:bg-white/15 focus:outline-none"
               />
             </div>
           </>
         )}
 
         <div>
-          <label className="block text-xs font-medium text-slate-600">Email</label>
+          <label className="block text-xs font-medium text-white/75">Email</label>
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#f36100] focus:bg-white/15 focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-600">Password</label>
+          <label className="block text-xs font-medium text-white/75">Password</label>
           <input
             type="password"
             required
@@ -260,20 +269,20 @@ export function AuthCard({
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#f36100] focus:bg-white/15 focus:outline-none"
           />
         </div>
 
         {mode === 'register' && packages.length > 0 && (
           <div>
-            <label className="block text-xs font-medium text-slate-600">Select Package</label>
+            <label className="block text-xs font-medium text-white/75">Select Package</label>
             <select
               value={packageId}
               onChange={(e) => setPackageId(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-white/15 bg-[#151515]/90 px-3.5 py-2.5 text-sm text-white focus:border-[#f36100] focus:outline-none"
             >
               {packages.map((pkg) => (
-                <option key={pkg.id} value={pkg.id}>
+                <option key={pkg.id} value={pkg.id} className="bg-[#151515] text-white">
                   {pkg.name} — ₹{pkg.price_inr} ({pkg.duration_days} days)
                 </option>
               ))}
@@ -282,7 +291,7 @@ export function AuthCard({
         )}
 
         {error && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+          <div className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2.5 text-sm text-rose-200">
             {error}
           </div>
         )}
@@ -290,24 +299,24 @@ export function AuthCard({
         <button
           type="submit"
           disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50"
+          className="font-oswald flex w-full items-center justify-center gap-2 rounded-xl bg-[#f36100] px-4 py-3 text-sm font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#bf4b00] disabled:opacity-50"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
           {mode === 'login' ? 'Sign In' : 'Create Account & Proceed to UPI Pay'}
         </button>
 
         {process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && (
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600 space-y-2.5">
+          <div className="space-y-2.5 rounded-xl border border-white/15 bg-white/5 p-3.5 text-xs text-white/75">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-emerald-700">Quick Demo Access</span>
-              <span className="text-[11px] text-slate-400">1-click login</span>
+              <span className="font-semibold text-[#f36100]">Quick Demo Access</span>
+              <span className="text-[11px] text-white/45">1-click login</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 disabled={loading}
                 onClick={() => handleDemoQuickLogin('admin@infinitygym.com', 'admin123')}
-                className="rounded-lg border border-emerald-200 bg-white px-2.5 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 transition"
+                className="rounded-lg border border-[#f36100]/50 bg-[#f36100]/15 px-2.5 py-2 text-xs font-semibold text-white transition hover:bg-[#f36100]/30"
               >
                 Owner / Admin CRM
               </button>
@@ -315,7 +324,7 @@ export function AuthCard({
                 type="button"
                 disabled={loading}
                 onClick={() => handleDemoQuickLogin('member@infinitygym.com', 'member123')}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"
+                className="rounded-lg border border-white/15 bg-white/10 px-2.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
               >
                 Member Portal
               </button>

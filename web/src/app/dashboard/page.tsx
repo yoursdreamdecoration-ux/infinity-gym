@@ -11,7 +11,7 @@ export default async function DashboardPage() {
   const statusInfo = getMembershipStatus(subscription);
 
   const badgeColors = {
-    active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    active: 'bg-orange-500/15 text-orange-400 border-orange-500/30',
     grace_period: 'bg-amber-50 text-amber-700 border-amber-200',
     expired: 'bg-rose-50 text-rose-700 border-rose-200',
     pending: 'bg-slate-100 text-slate-600 border-slate-200',
@@ -89,7 +89,7 @@ export default async function DashboardPage() {
       {ptAssignments.length > 0 && (
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center gap-2">
-            <UserCheck className="h-5 w-5 text-emerald-600" />
+            <UserCheck className="h-5 w-5 text-orange-600" />
             <h2 className="text-base font-bold text-slate-900">My Personal Training</h2>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -99,7 +99,7 @@ export default async function DashboardPage() {
                 <div key={pt.id} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
                   <div className="flex items-center justify-between gap-2">
                     <div className="font-semibold text-slate-900">{pt.package_name}</div>
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                    <span className="rounded-full bg-orange-500/15 px-2.5 py-0.5 text-xs font-semibold text-orange-400">
                       {pt.used_sessions} / {pt.total_sessions} sessions
                     </span>
                   </div>
@@ -107,7 +107,7 @@ export default async function DashboardPage() {
                     Coach: <span className="font-medium text-slate-700">{pt.trainer?.full_name}</span> ({pt.trainer?.specialty})
                   </p>
                   <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200">
-                    <div className="h-full rounded-full bg-emerald-600" style={{ width: `${pct}%` }} />
+                    <div className="h-full rounded-full bg-[#f36100]" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );
@@ -120,11 +120,11 @@ export default async function DashboardPage() {
       <section className="grid gap-4 sm:grid-cols-3">
         <Link
           href="/dashboard/plans"
-          className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-300"
+          className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-orange-300"
         >
           <div className="flex items-center justify-between">
-            <Flame className="h-5 w-5 text-emerald-600" />
-            <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" />
+            <Flame className="h-5 w-5 text-orange-600" />
+            <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-orange-600" />
           </div>
           <h3 className="mt-3 text-sm font-bold text-slate-900">Workout &amp; Diet Plans</h3>
           <p className="mt-1 text-xs text-slate-500">
@@ -134,11 +134,11 @@ export default async function DashboardPage() {
 
         <Link
           href="/dashboard/renew"
-          className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-300"
+          className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-orange-300"
         >
           <div className="flex items-center justify-between">
-            <CreditCard className="h-5 w-5 text-emerald-600" />
-            <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" />
+            <CreditCard className="h-5 w-5 text-orange-600" />
+            <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-orange-600" />
           </div>
           <h3 className="mt-3 text-sm font-bold text-slate-900">Packages &amp; UPI Pay</h3>
           <p className="mt-1 text-xs text-slate-500">
@@ -148,11 +148,11 @@ export default async function DashboardPage() {
 
         <Link
           href="/dashboard/history"
-          className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-300"
+          className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-orange-300"
         >
           <div className="flex items-center justify-between">
-            <History className="h-5 w-5 text-emerald-600" />
-            <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" />
+            <History className="h-5 w-5 text-orange-600" />
+            <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-orange-600" />
           </div>
           <h3 className="mt-3 text-sm font-bold text-slate-900">Payments &amp; Entries</h3>
           <p className="mt-1 text-xs text-slate-500">

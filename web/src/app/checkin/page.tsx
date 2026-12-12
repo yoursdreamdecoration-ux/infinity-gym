@@ -80,18 +80,18 @@ function CheckinContent() {
   }, [token, router]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+    <main className="portal-theme flex min-h-screen items-center justify-center bg-[#0a0a0a] px-4 text-white">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xl shadow-slate-200/60">
         {state === 'loading' && (
           <div className="flex flex-col items-center gap-3">
-            <Loader2 className="h-10 w-10 animate-spin text-emerald-600" />
+            <Loader2 className="h-10 w-10 animate-spin text-orange-600" />
             <p className="text-sm text-slate-600">Logging your Infinity Gym entry...</p>
           </div>
         )}
 
         {state === 'success' && (
           <div className="space-y-4">
-            <CheckCircle2 className="mx-auto h-16 w-16 text-emerald-600" />
+            <CheckCircle2 className="mx-auto h-16 w-16 text-orange-600" />
             <h1 className="text-2xl font-bold text-slate-900">Entry Logged!</h1>
             <p className="text-sm text-slate-600">
               Welcome, <span className="font-semibold text-slate-900">{info.memberName}</span>
@@ -111,7 +111,7 @@ function CheckinContent() {
             )}
             <Link
               href="/dashboard"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-700"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#f36100] px-4 py-3 text-sm font-semibold text-white hover:bg-[#bf4b00]"
             >
               <ArrowLeft className="h-4 w-4" />
               Back to Dashboard
@@ -128,7 +128,7 @@ function CheckinContent() {
             <p className="text-sm text-slate-600">{info.message}</p>
             <Link
               href="/dashboard"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-700"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#f36100] px-4 py-3 text-sm font-semibold text-white hover:bg-[#bf4b00]"
             >
               Go to Dashboard &amp; Renew
             </Link>
@@ -143,8 +143,8 @@ export default function CheckinPage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
+        <main className="portal-theme flex min-h-screen items-center justify-center bg-[#0a0a0a] text-white">
+          <Loader2 className="h-8 w-8 animate-spin text-orange-400" />
         </main>
       }
     >
