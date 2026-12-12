@@ -474,7 +474,9 @@ export function AuthCard({
         {mode === 'register' && (
           <>
             <div>
-              <label className="block text-xs font-medium text-white/75">Full Name</label>
+              <label className="block text-xs font-medium text-white/75">
+                Full Name <span className="text-white/45">(e.g. Rahul Sharma)</span>
+              </label>
               <input
                 type="text"
                 name="fullName"
@@ -482,13 +484,13 @@ export function AuthCard({
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Rahul Sharma"
+                placeholder="e.g. Rahul Sharma"
                 className="mt-1 w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#f36100] focus:bg-white/15 focus:outline-none"
               />
             </div>
             <div>
               <label className="block text-xs font-medium text-white/75">
-                WhatsApp Number (for reminders &amp; ID activation)
+                WhatsApp Number <span className="text-white/45">(10 digits, e.g. 9876543210)</span>
               </label>
               <input
                 type="tel"
@@ -502,7 +504,7 @@ export function AuthCard({
                 required
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                placeholder="9876543210 (10 digits)"
+                placeholder="e.g. 9876543210 (without +91)"
                 className="mt-1 w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#f36100] focus:bg-white/15 focus:outline-none"
               />
               {whatsapp.length > 0 && !mobileCheck.valid && (
@@ -513,7 +515,9 @@ export function AuthCard({
         )}
 
         <div>
-          <label className="block text-xs font-medium text-white/75">Email</label>
+          <label className="block text-xs font-medium text-white/75">
+            Email <span className="text-white/45">(e.g. rahul@gmail.com)</span>
+          </label>
           <input
             type="email"
             name="email"
@@ -521,13 +525,18 @@ export function AuthCard({
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
+            placeholder="e.g. rahul@gmail.com"
             className="mt-1 w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#f36100] focus:bg-white/15 focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-white/75">Password</label>
+          <label className="block text-xs font-medium text-white/75">
+            Password{' '}
+            {mode === 'register' && (
+              <span className="text-white/45">(e.g. Rahul@123)</span>
+            )}
+          </label>
           <div className="relative mt-1">
             <input
               type={showPassword ? 'text' : 'password'}
@@ -537,7 +546,7 @@ export function AuthCard({
               minLength={mode === 'register' ? 8 : 6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              placeholder={mode === 'register' ? 'e.g. Rahul@123' : 'Enter your password'}
               className="w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 pr-10 text-sm text-white placeholder-white/40 focus:border-[#f36100] focus:bg-white/15 focus:outline-none"
             />
             <button
