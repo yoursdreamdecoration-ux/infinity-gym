@@ -10,9 +10,21 @@
   --color-foreground: var(--foreground);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+.font-oswald {
+  font-family: 'Oswald', sans-serif;
+}
+
+.font-mulish {
+  font-family: 'Mulish', sans-serif;
 }
 
 @keyframes popIn {

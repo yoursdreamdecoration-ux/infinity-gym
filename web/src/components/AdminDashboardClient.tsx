@@ -12,6 +12,7 @@ import type {
   FitnessPlan,
   GymPackage,
   GymSettings,
+  LandingPageConfig,
   Lead,
   LeadStatus,
   Payment,
@@ -26,6 +27,8 @@ import {
   type TemplateCategoryKey,
 } from '@/lib/whatsapp-templates';
 import { QrCodeImage } from './QrCodeImage';
+import { LandingCmsEditor } from './LandingCmsEditor';
+import { DEFAULT_LANDING_CONFIG } from '@/lib/landing-config';
 import {
   Apple,
   BarChart3,
@@ -35,6 +38,7 @@ import {
   ExternalLink,
   Flame,
   IndianRupee,
+  LayoutTemplate,
   Loader2,
   LogOut,
   Menu,
@@ -63,6 +67,7 @@ type TabKey =
   | 'plans'
   | 'entries'
   | 'whatsapp'
+  | 'landing'
   | 'settings';
 
 export interface MemberRow {
@@ -79,6 +84,7 @@ const VALID_TABS: TabKey[] = [
   'plans',
   'entries',
   'whatsapp',
+  'landing',
   'settings',
 ];
 
@@ -97,6 +103,7 @@ export function AdminDashboardClient({
   fitnessPlans = [],
   expenses = [],
   whatsappLogs = [],
+  landingConfig = DEFAULT_LANDING_CONFIG,
   appUrl,
 }: {
   initialTab?: string;
@@ -113,6 +120,7 @@ export function AdminDashboardClient({
   fitnessPlans?: FitnessPlan[];
   expenses?: Expense[];
   whatsappLogs?: WhatsappLog[];
+  landingConfig?: LandingPageConfig;
   appUrl: string;
 }) {
   const router = useRouter();
@@ -373,6 +381,7 @@ export function AdminDashboardClient({
     { key: 'plans', label: 'Plans & Diet', icon: Flame },
     { key: 'entries', label: 'Entries & QR', icon: QrCode },
     { key: 'whatsapp', label: 'WhatsApp Hub', icon: MessageSquare },
+    { key: 'landing', label: 'Landing Page', icon: LayoutTemplate },
     { key: 'settings', label: 'Settings', icon: Settings },
   ];
 
@@ -1551,6 +1560,11 @@ export function AdminDashboardClient({
               </div>
             </div>
           </div>
+        )}
+
+        {/* TAB: LANDING PAGE CMS */}
+        {tab === 'landing' && (
+          <LandingCmsEditor initialConfig={landingConfig} />
         )}
 
         {/* TAB 8: PACKAGES & SETTINGS */}

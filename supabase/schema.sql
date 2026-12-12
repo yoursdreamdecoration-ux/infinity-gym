@@ -66,8 +66,12 @@ create table if not exists public.gym_settings (
   upi_merchant_name text not null default 'Infinity Gym',
   admin_whatsapp_number text not null default '',
   desk_qr_token text not null default 'infinity-gym-desk-01',
+  landing_config jsonb,
   updated_at timestamptz not null default now()
 );
+
+alter table public.gym_settings
+  add column if not exists landing_config jsonb;
 
 -- 7. WhatsApp Logs
 create table if not exists public.whatsapp_logs (

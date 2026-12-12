@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { createServerSupabase, createAdminSupabase } from '@/lib/supabase/server';
 import { getDemoState, isDemoMode } from '@/lib/demo-store';
 import { AdminDashboardClient, type MemberRow } from '@/components/AdminDashboardClient';
+import { getLandingConfig } from '@/lib/landing-server';
 import type {
   Checkin,
   Expense,
@@ -57,6 +58,7 @@ export default async function AdminPage({
         ptAssignments={state.ptAssignments}
         fitnessPlans={state.fitnessPlans}
         expenses={state.expenses}
+        landingConfig={await getLandingConfig()}
         appUrl={process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}
       />
     );
@@ -162,6 +164,7 @@ export default async function AdminPage({
       fitnessPlans={(fitnessPlans as FitnessPlan[]) || []}
       expenses={(expenses as Expense[]) || []}
       whatsappLogs={(whatsappLogs as WhatsappLog[]) || []}
+      landingConfig={await getLandingConfig()}
       appUrl={process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}
     />
   );

@@ -12,6 +12,7 @@ import type {
   Trainer,
 } from './types';
 import { addDays, calculateRenewalDates, generateShortCode, toDateOnlyString } from './subscription';
+import { DEFAULT_LANDING_CONFIG } from './landing-config';
 
 export const isDemoMode = () => process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
 
@@ -313,6 +314,7 @@ function createInitialState(): DemoState {
       upi_merchant_name: 'Infinity Gym',
       admin_whatsapp_number: '919876543210',
       desk_qr_token: 'infinity-gym-desk-01',
+      landing_config: structuredClone(DEFAULT_LANDING_CONFIG),
       updated_at: new Date().toISOString(),
     },
     leads,

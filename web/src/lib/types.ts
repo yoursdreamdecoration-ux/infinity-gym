@@ -67,6 +67,7 @@ export interface GymSettings {
   upi_merchant_name: string;
   admin_whatsapp_number: string;
   desk_qr_token: string;
+  landing_config?: LandingPageConfig;
   updated_at: string;
 }
 
@@ -150,4 +151,134 @@ export interface WhatsappLog {
   message_preview: string | null;
   status: string;
   sent_at: string;
+}
+
+export interface LandingNavLink {
+  label: string;
+  href: string;
+}
+
+export interface LandingSocialLinks {
+  facebook: string;
+  twitter: string;
+  youtube: string;
+  instagram: string;
+  email: string;
+}
+
+export interface LandingHeroSlide {
+  id: string;
+  eyebrow: string;
+  headline: string;
+  highlightWord: string;
+  ctaText: string;
+  ctaHref: string;
+  imageUrl: string;
+}
+
+export type WhyChooseIcon = 'bike' | 'nutrition' | 'dumbbell' | 'heart' | 'shield' | 'flame';
+
+export interface LandingWhyChooseItem {
+  id: string;
+  icon: WhyChooseIcon;
+  title: string;
+  description: string;
+}
+
+export interface LandingClassItem {
+  id: string;
+  category: string;
+  title: string;
+  imageUrl: string;
+  href: string;
+  wide?: boolean;
+}
+
+export interface LandingPricingPlan {
+  id: string;
+  title: string;
+  subtitle: string;
+  price: string;
+  features: string[];
+  ctaText: string;
+  featured?: boolean;
+}
+
+export interface LandingGalleryItem {
+  id: string;
+  imageUrl: string;
+  caption: string;
+  wide?: boolean;
+}
+
+export interface LandingTeamMember {
+  id: string;
+  name: string;
+  role: string;
+  imageUrl: string;
+}
+
+export interface LandingTipItem {
+  id: string;
+  title: string;
+  meta: string;
+  href: string;
+}
+
+export interface LandingPageConfig {
+  brand: {
+    name: string;
+    accentWord: string;
+    logoUrl: string;
+    enableThreeJs: boolean;
+    threeJsIntensity: 'subtle' | 'medium' | 'high';
+    navLinks: LandingNavLink[];
+    socials: LandingSocialLinks;
+  };
+  heroSlides: LandingHeroSlide[];
+  whyChoose: {
+    eyebrow: string;
+    title: string;
+    items: LandingWhyChooseItem[];
+  };
+  classes: {
+    eyebrow: string;
+    title: string;
+    items: LandingClassItem[];
+  };
+  banner: {
+    title: string;
+    subtitle: string;
+    ctaText: string;
+    ctaHref: string;
+    imageUrl: string;
+  };
+  pricing: {
+    eyebrow: string;
+    title: string;
+    currencySymbol: string;
+    items: LandingPricingPlan[];
+  };
+  gallery: {
+    items: LandingGalleryItem[];
+  };
+  team: {
+    eyebrow: string;
+    title: string;
+    ctaText: string;
+    ctaHref: string;
+    members: LandingTeamMember[];
+  };
+  contact: {
+    address: string;
+    phones: string[];
+    email: string;
+  };
+  footer: {
+    aboutText: string;
+    usefulLinks: LandingNavLink[];
+    supportLinks: LandingNavLink[];
+    tips: LandingTipItem[];
+    copyrightText: string;
+  };
 }
