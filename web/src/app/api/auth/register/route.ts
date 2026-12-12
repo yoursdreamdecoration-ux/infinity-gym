@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createAdminSupabase } from '@/lib/supabase/server';
+import { validateIndianMobile, validateStrongPassword } from '@/lib/validation';
 
 export async function POST(req: Request) {
   try {
@@ -15,27 +16,25 @@ export async function POST(req: Request) {
     const email = (body.email || '').trim().toLowerCase();
     const password = body.password || '';
     const packageId = body.packageId || '';
-    const rawDigits = (body.whatsapp || '').replace(/\D/g, '');
-    const tenDigits =
-      rawDigits.length === 12 && rawDigits.startsWith('91')
-        ? rawDigits.slice(2)
-        : rawDigits;
 
-    if (!fullName || !email || password.length < 6) {
+    if (!fullName || !email) {
       return NextResponse.json(
-        { error: 'Full name, valid email, and password (min 6 characters) are required.' },
+        { error: 'Full name and valid email are required.' },
         { status: 400 }
       );
     }
 
-    if (tenDigits.length !== 10) {
-      return NextResponse.json(
-        { error: 'Mobile number must be exactly 10 digits.' },
-        { status: 400 }
-      );
+    const mobileCheck = validateIndianMobile(body.whatsapp || '');
+    if (!mobileCheck.valid) {
+      return NextResponse.json({ error: mobileCheck.error }, { status: 400 });
     }
 
-    const whatsapp = `91${tenDigits}`;
+    const passCheck = validateStrongPassword(password);
+    if (!passCheck.valid) {
+      return NextResponse.json({ error: passCheck.error }, { status: 400 });
+    }
+
+    const whatsapp = `91${mobileCheck.digits}`;
 
     const adminDb = createAdminSupabase();
 

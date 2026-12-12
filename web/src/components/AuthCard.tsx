@@ -4,7 +4,12 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import type { GymPackage } from '@/lib/types';
-import { Dumbbell, Loader2 } from 'lucide-react';
+import {
+  getPasswordChecks,
+  validateIndianMobile,
+  validateStrongPassword,
+} from '@/lib/validation';
+import { Check, Dumbbell, Eye, EyeOff, Loader2 } from 'lucide-react';
 
 export function AuthCard({
   packages,
@@ -28,7 +33,11 @@ export function AuthCard({
   const [password, setPassword] = useState('');
   const [packageId, setPackageId] = useState(packages[0]?.id || '');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const passwordChecks = getPasswordChecks(password);
+  const mobileCheck = validateIndianMobile(whatsapp);
 
   function normalizePhone(raw: string): string {
     const digits = raw.replace(/\D/g, '');
@@ -41,13 +50,15 @@ export function AuthCard({
     setError(null);
     setLoading(true);
 
-      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true') {
+    if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true') {
       try {
-        const digits = whatsapp.replace(/\D/g, '');
-        if (mode === 'register' && digits.length !== 10) {
-          throw new Error('Mobile number must be exactly 10 digits.');
+        let cleanPhone = '';
+        if (mode === 'register') {
+          if (!mobileCheck.valid) throw new Error(mobileCheck.error);
+          const passCheck = validateStrongPassword(password);
+          if (!passCheck.valid) throw new Error(passCheck.error);
+          cleanPhone = `91${mobileCheck.digits}`;
         }
-        const cleanPhone = mode === 'register' ? `91${digits}` : '';
         const res = await fetch('/api/demo/auth', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -106,11 +117,14 @@ export function AuthCard({
       }
 
       // Register flow via server route (avoids Supabase client email rate limit)
-      const digits = whatsapp.replace(/\D/g, '');
-      if (digits.length !== 10) {
-        throw new Error('Mobile number must be exactly 10 digits.');
+      if (!mobileCheck.valid) {
+        throw new Error(mobileCheck.error);
       }
-      const cleanPhone = `91${digits}`;
+      const passCheck = validateStrongPassword(password);
+      if (!passCheck.valid) {
+        throw new Error(passCheck.error);
+      }
+      const cleanPhone = `91${mobileCheck.digits}`;
 
       const regRes = await fetch('/api/auth/register', {
         method: 'POST',
@@ -233,14 +247,17 @@ export function AuthCard({
                 inputMode="numeric"
                 maxLength={10}
                 minLength={10}
-                pattern="[0-9]{10}"
-                title="Please enter an exact 10-digit mobile number"
+                pattern="[6-9][0-9]{9}"
+                title="Please enter a valid 10-digit Indian mobile number starting with 6-9"
                 required
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value.replace(/\D/g, '').slice(0, 10))}
                 placeholder="9876543210 (10 digits)"
                 className="mt-1 w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#f36100] focus:bg-white/15 focus:outline-none"
               />
+              {whatsapp.length > 0 && !mobileCheck.valid && (
+                <p className="mt-1 text-[11px] text-rose-300">{mobileCheck.error}</p>
+              )}
             </div>
           </>
         )}
@@ -261,17 +278,48 @@ export function AuthCard({
 
         <div>
           <label className="block text-xs font-medium text-white/75">Password</label>
-          <input
-            type="password"
-            name="password"
-            autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-            required
-            minLength={6}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
-            className="mt-1 w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#f36100] focus:bg-white/15 focus:outline-none"
-          />
+          <div className="relative mt-1">
+            <input
+              type={showPassword ? 'text' : 'password'}
+              name="password"
+              autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+              required
+              minLength={mode === 'register' ? 8 : 6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              className="w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 pr-10 text-sm text-white placeholder-white/40 focus:border-[#f36100] focus:bg-white/15 focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+          {mode === 'register' && (
+            <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
+              {[
+                { ok: passwordChecks.minLength, label: '8+ characters' },
+                { ok: passwordChecks.hasUpper, label: 'Uppercase (A-Z)' },
+                { ok: passwordChecks.hasLower, label: 'Lowercase (a-z)' },
+                { ok: passwordChecks.hasNumber, label: 'Number (0-9)' },
+                { ok: passwordChecks.hasSpecial, label: 'Special (@#$!)' },
+              ].map((rule) => (
+                <div
+                  key={rule.label}
+                  className={`flex items-center gap-1 ${
+                    rule.ok ? 'text-orange-400' : 'text-white/45'
+                  }`}
+                >
+                  <Check className="h-3 w-3 shrink-0" />
+                  <span>{rule.label}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {mode === 'register' && packages.length > 0 && (
