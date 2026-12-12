@@ -13,6 +13,7 @@ export const DEFAULT_LANDING_CONFIG: LandingPageConfig = {
       { label: 'Classes', href: '#classes' },
       { label: 'Gallery', href: '#gallery' },
       { label: 'Our Team', href: '#team' },
+      { label: 'Blog', href: '/blog' },
       { label: 'Contact', href: '#contact' },
     ],
     socials: {
@@ -300,6 +301,7 @@ export const DEFAULT_LANDING_CONFIG: LandingPageConfig = {
     usefulLinks: [
       { label: 'About', href: '#why-us' },
       { label: 'Classes', href: '#classes' },
+      { label: 'Blog', href: '/blog' },
       { label: 'Gallery', href: '#gallery' },
       { label: 'Contact', href: '#contact' },
     ],
@@ -325,6 +327,53 @@ export const DEFAULT_LANDING_CONFIG: LandingPageConfig = {
     ],
     copyrightText: 'Copyright © 2026 Infinity Gym. All rights reserved.',
   },
+  blogPosts: [
+    {
+      id: 'blog-1',
+      title: 'Progressive Overload: The Science Behind Building Real Strength',
+      category: 'STRENGTH',
+      excerpt:
+        'Why adding small, consistent increments to your compound lifts beats random high-intensity workouts every single week.',
+      content:
+        'Strength adaptation happens when your muscles and nervous system are challenged slightly beyond what they are used to.\n\nInstead of changing exercises every session, track your top 4 compound lifts (squat, bench press, deadlift, overhead press) for 8–12 weeks. Aim to add either 1–2 reps or 2.5 kg whenever you hit the top of your rep range with clean form.\n\nPair this with 7–8 hours of sleep and at least 1.6g–2.0g of protein per kg of bodyweight for steady, injury-free progress.',
+      imageUrl:
+        'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=1000&q=80',
+      readTime: '4 min read',
+      publishedAt: '2026-12-01',
+      author: 'Coach Vikram Rathore',
+      isPublished: true,
+    },
+    {
+      id: 'blog-2',
+      title: 'High-Protein Indian Diet Guide for Fat Loss Without Losing Muscle',
+      category: 'NUTRITION',
+      excerpt:
+        'Practical everyday Indian meals—paneer, soya chunks, eggs, dal, and curd—structured for a sustainable calorie deficit.',
+      content:
+        'Fat loss does not require bland boiled food or expensive supplements. The key is hitting a modest 300–400 kcal deficit while keeping protein high enough to preserve lean muscle.\n\nSample daily structure:\n• Breakfast: 3 egg whites + 2 whole eggs or 150g paneer bhurji with 2 multigrain rotis\n• Lunch: 150g grilled chicken/tofu or 50g soya chunks + dal + salad + controlled rice\n• Pre-workout: Black coffee + 1 banana\n• Dinner: Paneer/chicken tikka + sautéed veggies\n\nStay hydrated (3.5L water/day) and aim for 8,000+ daily steps alongside 4 strength sessions.',
+      imageUrl:
+        'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1000&q=80',
+      readTime: '5 min read',
+      publishedAt: '2026-12-05',
+      author: 'Coach Ananya Verma',
+      isPublished: true,
+    },
+    {
+      id: 'blog-3',
+      title: '5 Warm-Up Mobility Drills Before Heavy Squat & Deadlift Days',
+      category: 'TRAINING',
+      excerpt:
+        'Spend 8 minutes on ankle dorsiflexion, thoracic rotation, and hip openers to lift heavier and protect your lower back.',
+      content:
+        'Jumping straight onto a loaded barbell with stiff hips and ankles forces your lower back to compensate.\n\nRun this 8-minute sequence before every lower-body day:\n1. 90/90 Hip Switches (10 reps/side)\n2. World’s Greatest Stretch with thoracic reach (6 reps/side)\n3. Banded Ankle Mobilizations (12 reps/side)\n4. Glute Bridges with 2-sec pause (15 reps)\n5. Empty-barbell tempo squats (2 sets of 8 reps)\n\nYou will immediately feel deeper squat depth and stronger bracing.',
+      imageUrl:
+        'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=1000&q=80',
+      readTime: '3 min read',
+      publishedAt: '2026-12-10',
+      author: 'Coach Kabir Malhotra',
+      isPublished: true,
+    },
+  ],
 };
 
 export function mergeLandingConfig(
@@ -413,5 +462,9 @@ export function mergeLandingConfig(
           ? partial.footer.tips
           : DEFAULT_LANDING_CONFIG.footer.tips,
     },
+    blogPosts:
+      partial.blogPosts && partial.blogPosts.length > 0
+        ? partial.blogPosts
+        : DEFAULT_LANDING_CONFIG.blogPosts,
   };
 }

@@ -225,6 +225,19 @@ export interface LandingTipItem {
   href: string;
 }
 
+export interface LandingBlogPost {
+  id: string;
+  title: string;
+  category: string;
+  excerpt: string;
+  content: string;
+  imageUrl: string;
+  readTime: string;
+  publishedAt: string;
+  author: string;
+  isPublished: boolean;
+}
+
 export interface LandingPageConfig {
   brand: {
     name: string;
@@ -281,4 +294,5 @@ export interface LandingPageConfig {
     tips: LandingTipItem[];
     copyrightText: string;
   };
+  blogPosts?: LandingBlogPost[];
 }

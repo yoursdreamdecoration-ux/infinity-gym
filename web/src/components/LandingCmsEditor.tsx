@@ -22,6 +22,7 @@ type CmsSection =
   | 'pricing'
   | 'gallery'
   | 'team'
+  | 'blog'
   | 'contact';
 
 const SECTION_TABS: { key: CmsSection; label: string }[] = [
@@ -32,6 +33,7 @@ const SECTION_TABS: { key: CmsSection; label: string }[] = [
   { key: 'banner', label: 'CTA Banner' },
   { key: 'gallery', label: 'Gallery' },
   { key: 'team', label: 'Team' },
+  { key: 'blog', label: 'Blog Posts' },
   { key: 'contact', label: 'Contact & Footer' },
 ];
 
@@ -1054,6 +1056,184 @@ export function LandingCmsEditor({
                         const next = [...config.team.members];
                         next[idx] = { ...next[idx], imageUrl: e.target.value };
                         setConfig({ ...config, team: { ...config.team, members: next } });
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 8b. BLOG POSTS */}
+        {section === 'blog' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Blog Articles (/blog)</h3>
+                <p className="text-xs text-slate-500">
+                  Manage articles published on your public /blog page.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setConfig({
+                    ...config,
+                    blogPosts: [
+                      {
+                        id: `blog-${Date.now()}`,
+                        title: 'New Fitness Article',
+                        category: 'TRAINING',
+                        excerpt: 'Short summary shown on the blog card...',
+                        content: 'Full article content goes here...',
+                        imageUrl:
+                          'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1000&q=80',
+                        readTime: '4 min read',
+                        publishedAt: new Date().toISOString().slice(0, 10),
+                        author: 'Infinity Gym Coach',
+                        isPublished: true,
+                      },
+                      ...(config.blogPosts || []),
+                    ],
+                  })
+                }
+                className="inline-flex items-center gap-1 rounded-lg bg-orange-500/15 px-3 py-1.5 text-xs font-semibold text-orange-400 hover:bg-orange-500/25"
+              >
+                <Plus className="h-3.5 w-3.5" /> Add Blog Post
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {(config.blogPosts || []).map((post, idx) => (
+                <div key={post.id} className="space-y-3 rounded-xl border border-slate-200 p-4">
+                  <div className="flex items-center justify-between">
+                    <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                      <input
+                        type="checkbox"
+                        checked={post.isPublished !== false}
+                        onChange={(e) => {
+                          const next = [...(config.blogPosts || [])];
+                          next[idx] = { ...next[idx], isPublished: e.target.checked };
+                          setConfig({ ...config, blogPosts: next });
+                        }}
+                      />
+                      Published on /blog
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfig({
+                          ...config,
+                          blogPosts: (config.blogPosts || []).filter((_, i) => i !== idx),
+                        })
+                      }
+                      className="text-xs font-semibold text-rose-600 hover:underline"
+                    >
+                      Remove
+                    </button>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className={labelCls}>Title</label>
+                      <input
+                        className={inputCls}
+                        value={post.title}
+                        onChange={(e) => {
+                          const next = [...(config.blogPosts || [])];
+                          next[idx] = { ...next[idx], title: e.target.value };
+                          setConfig({ ...config, blogPosts: next });
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelCls}>Category</label>
+                      <input
+                        className={inputCls}
+                        value={post.category}
+                        onChange={(e) => {
+                          const next = [...(config.blogPosts || [])];
+                          next[idx] = { ...next[idx], category: e.target.value };
+                          setConfig({ ...config, blogPosts: next });
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelCls}>Author</label>
+                      <input
+                        className={inputCls}
+                        value={post.author}
+                        onChange={(e) => {
+                          const next = [...(config.blogPosts || [])];
+                          next[idx] = { ...next[idx], author: e.target.value };
+                          setConfig({ ...config, blogPosts: next });
+                        }}
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className={labelCls}>Read Time</label>
+                        <input
+                          className={inputCls}
+                          value={post.readTime}
+                          onChange={(e) => {
+                            const next = [...(config.blogPosts || [])];
+                            next[idx] = { ...next[idx], readTime: e.target.value };
+                            setConfig({ ...config, blogPosts: next });
+                          }}
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Date</label>
+                        <input
+                          className={inputCls}
+                          value={post.publishedAt}
+                          onChange={(e) => {
+                            const next = [...(config.blogPosts || [])];
+                            next[idx] = { ...next[idx], publishedAt: e.target.value };
+                            setConfig({ ...config, blogPosts: next });
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className={labelCls}>Cover Image URL</label>
+                    <input
+                      className={inputCls}
+                      value={post.imageUrl}
+                      onChange={(e) => {
+                        const next = [...(config.blogPosts || [])];
+                        next[idx] = { ...next[idx], imageUrl: e.target.value };
+                        setConfig({ ...config, blogPosts: next });
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Short Excerpt</label>
+                    <textarea
+                      rows={2}
+                      className={inputCls}
+                      value={post.excerpt}
+                      onChange={(e) => {
+                        const next = [...(config.blogPosts || [])];
+                        next[idx] = { ...next[idx], excerpt: e.target.value };
+                        setConfig({ ...config, blogPosts: next });
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Full Article Content</label>
+                    <textarea
+                      rows={4}
+                      className={inputCls}
+                      value={post.content}
+                      onChange={(e) => {
+                        const next = [...(config.blogPosts || [])];
+                        next[idx] = { ...next[idx], content: e.target.value };
+                        setConfig({ ...config, blogPosts: next });
                       }}
                     />
                   </div>

@@ -14,6 +14,10 @@ export default async function HomePage({
   const { next, preview, register } = await searchParams;
   const demo = isDemoMode();
   let packages: GymPackage[] = [];
+  let upiSettings = {
+    upi_id: 'infinitygym@upi',
+    upi_merchant_name: 'Infinity Gym',
+  };
 
   if (demo) {
     const cookieStore = await cookies();
@@ -28,6 +32,10 @@ export default async function HomePage({
       }
     }
     packages = state.packages.filter((p) => p.is_active);
+    upiSettings = {
+      upi_id: state.settings.upi_id,
+      upi_merchant_name: state.settings.upi_merchant_name,
+    };
   } else {
     const supabase = await createServerSupabase();
     const {
@@ -46,12 +54,21 @@ export default async function HomePage({
       redirect('/dashboard');
     }
 
-    const { data } = await supabase
-      .from('packages')
-      .select('*')
-      .eq('is_active', true)
-      .order('duration_days', { ascending: true });
+    const [{ data }, { data: gs }] = await Promise.all([
+      supabase
+        .from('packages')
+        .select('*')
+        .eq('is_active', true)
+        .order('duration_days', { ascending: true }),
+      supabase.from('gym_settings').select('upi_id, upi_merchant_name').eq('id', 1).maybeSingle(),
+    ]);
     packages = (data as GymPackage[]) || [];
+    if (gs) {
+      upiSettings = {
+        upi_id: gs.upi_id || upiSettings.upi_id,
+        upi_merchant_name: gs.upi_merchant_name || upiSettings.upi_merchant_name,
+      };
+    }
   }
 
   const landingConfig = await getLandingConfig();
@@ -60,6 +77,7 @@ export default async function HomePage({
     <GymLifeLanding
       config={landingConfig}
       packages={packages}
+      upiSettings={upiSettings}
       isDemo={demo}
       nextPath={next}
       initialAuthOpen={Boolean(next || register === '1')}

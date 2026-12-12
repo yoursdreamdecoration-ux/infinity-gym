@@ -157,12 +157,32 @@ export function UpiPaymentPanel({
               Scan to Pay ₹{selectedPkg.price_inr}
             </p>
             <p className="text-xs text-slate-500">UPI ID: {settings.upi_id}</p>
-            <a
-              href={upiUri}
-              className="mt-2 inline-block rounded-lg bg-[#f36100] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#bf4b00] md:hidden"
-            >
-              Open UPI App
-            </a>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+              <a
+                href={upiUri.replace('upi://pay', 'tez://upi/pay')}
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 hover:border-orange-500"
+              >
+                GPay
+              </a>
+              <a
+                href={upiUri.replace('upi://pay', 'phonepe://pay')}
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 hover:border-orange-500"
+              >
+                PhonePe
+              </a>
+              <a
+                href={upiUri.replace('upi://pay', 'paytmmp://pay')}
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 hover:border-orange-500"
+              >
+                Paytm
+              </a>
+              <a
+                href={upiUri}
+                className="rounded-lg bg-[#f36100] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#bf4b00]"
+              >
+                Any UPI App
+              </a>
+            </div>
           </div>
         </div>
 

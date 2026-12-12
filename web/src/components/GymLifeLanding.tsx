@@ -57,6 +57,7 @@ import { AuthCard } from './AuthCard';
 interface GymLifeLandingProps {
   config: LandingPageConfig;
   packages: GymPackage[];
+  upiSettings?: { upi_id: string; upi_merchant_name: string };
   isDemo: boolean;
   nextPath?: string;
   initialAuthOpen?: boolean;
@@ -102,6 +103,7 @@ function renderHighlightedHeadline(headline: string, highlightWord: string) {
 export function GymLifeLanding({
   config,
   packages,
+  upiSettings,
   isDemo,
   nextPath,
   initialAuthOpen = false,
@@ -962,7 +964,12 @@ export function GymLifeLanding({
             >
               <X className="h-4 w-4" />
             </button>
-            <AuthCard packages={packages} initialMode={authMode} nextPath={nextPath} />
+            <AuthCard
+              packages={packages}
+              upiSettings={upiSettings}
+              initialMode={authMode}
+              nextPath={nextPath}
+            />
           </div>
         </div>
       )}

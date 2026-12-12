@@ -3,25 +3,38 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { buildUpiUri } from '@/lib/subscription';
 import type { GymPackage } from '@/lib/types';
 import {
   getPasswordChecks,
   validateIndianMobile,
   validateStrongPassword,
 } from '@/lib/validation';
-import { Check, Dumbbell, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { QrCodeImage } from './QrCodeImage';
+import { Check, CheckCircle2, Eye, EyeOff, Loader2, Upload } from 'lucide-react';
 
 export function AuthCard({
   packages,
+  upiSettings = { upi_id: 'infinitygym@upi', upi_merchant_name: 'Infinity Gym' },
   nextPath,
   initialMode = 'login',
 }: {
   packages: GymPackage[];
+  upiSettings?: { upi_id: string; upi_merchant_name: string };
   nextPath?: string;
   initialMode?: 'login' | 'register';
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
+  const [step, setStep] = useState<'auth' | 'payment' | 'submitted'>('auth');
+  const [registeredUserId, setRegisteredUserId] = useState<string>('');
+  const [utrNumber, setUtrNumber] = useState('');
+  const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
+  const [submittedInfo, setSubmittedInfo] = useState<{
+    shortCode: string;
+    packageName: string;
+    amountInr: number;
+  } | null>(null);
 
   useEffect(() => {
     setMode(initialMode);
@@ -75,12 +88,17 @@ export function AuthCard({
         if (!res.ok) throw new Error(data.error || 'Authentication failed');
         if (nextPath) {
           router.push(nextPath);
+          router.refresh();
         } else if (data.role === 'admin') {
           router.push('/admin');
+          router.refresh();
+        } else if (mode === 'register' && packages.length > 0) {
+          setRegisteredUserId(data.userId || 'demo-user');
+          setStep('payment');
         } else {
           router.push(`/dashboard?pkg=${encodeURIComponent(data.packageId || packageId)}`);
+          router.refresh();
         }
-        router.refresh();
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Authentication failed');
       } finally {
@@ -142,14 +160,19 @@ export function AuthCard({
         throw new Error(regData.error || 'Registration failed');
       }
 
-      const { error: signInErr } = await supabase.auth.signInWithPassword({
+      const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
         email: email.trim().toLowerCase(),
         password,
       });
       if (signInErr) throw signInErr;
 
-      router.push(nextPath || `/dashboard?pkg=${encodeURIComponent(packageId)}`);
-      router.refresh();
+      if (packages.length > 0) {
+        setRegisteredUserId(signInData.user?.id || regData.userId || '');
+        setStep('payment');
+      } else {
+        router.push(nextPath || `/dashboard?pkg=${encodeURIComponent(packageId)}`);
+        router.refresh();
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed');
     } finally {
@@ -175,6 +198,233 @@ export function AuthCard({
     } finally {
       setLoading(false);
     }
+  }
+
+  const selectedPkg = packages.find((p) => p.id === packageId) || packages[0];
+  const upiUri = selectedPkg
+    ? buildUpiUri({
+        upiId: upiSettings.upi_id,
+        merchantName: upiSettings.upi_merchant_name,
+        amountInr: selectedPkg.price_inr,
+        shortCode: 'INFINITY',
+      })
+    : '';
+
+  async function handlePaymentSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!selectedPkg) return;
+    if (!screenshotFile) {
+      setError('Payment screenshot is mandatory. Please upload your UPI payment screenshot.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      let screenshotUrl: string | undefined;
+
+      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true') {
+        screenshotUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('Failed to read screenshot file'));
+          reader.readAsDataURL(screenshotFile);
+        });
+      } else {
+        const supabase = createClient();
+        const ext = screenshotFile.name.split('.').pop() || 'png';
+        const path = `${registeredUserId || 'member'}/${Date.now()}.${ext}`;
+        const { error: uploadErr } = await supabase.storage
+          .from('payment-screenshots')
+          .upload(path, screenshotFile, { upsert: true });
+
+        if (uploadErr) {
+          throw new Error(`Screenshot upload failed: ${uploadErr.message}`);
+        }
+        const { data: pub } = supabase.storage
+          .from('payment-screenshots')
+          .getPublicUrl(path);
+        screenshotUrl = pub.publicUrl;
+      }
+
+      const res = await fetch('/api/payments/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          packageId: selectedPkg.id,
+          utrNumber: utrNumber.trim(),
+          screenshotUrl,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to submit payment');
+      }
+
+      setSubmittedInfo({
+        shortCode: data.payment.short_code,
+        packageName: selectedPkg.name,
+        amountInr: selectedPkg.price_inr,
+      });
+      setStep('submitted');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to submit payment');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (step === 'payment' && selectedPkg) {
+    return (
+      <div className="w-full max-w-md rounded-2xl border border-white/20 bg-[#0a0a0a]/80 p-6 text-white shadow-[0_24px_64px_rgba(0,0,0,0.75)] backdrop-blur-xl">
+        <div className="flex items-center gap-3">
+          <img
+            src="/infinity-logo.png"
+            alt="Infinity Gym"
+            className="h-10 w-10 rounded-lg bg-white/95 object-contain p-0.5"
+          />
+          <div>
+            <h2 className="font-oswald text-xl font-bold uppercase tracking-wider text-white">
+              Complete UPI <span className="text-[#f36100]">Payment</span>
+            </h2>
+            <p className="text-xs text-white/65">
+              {selectedPkg.name} — ₹{selectedPkg.price_inr} ({selectedPkg.duration_days} days)
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-col items-center rounded-xl border border-white/15 bg-white/5 p-4 text-center">
+          <QrCodeImage
+            value={upiUri}
+            size={170}
+            alt={`UPI QR for ₹${selectedPkg.price_inr}`}
+          />
+          <p className="mt-2.5 text-sm font-bold text-white">
+            Pay ₹{selectedPkg.price_inr} via UPI
+          </p>
+          <p className="text-xs text-white/60">UPI ID: {upiSettings.upi_id}</p>
+
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+            <a
+              href={upiUri.replace('upi://pay', 'tez://upi/pay')}
+              className="rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:border-[#f36100]"
+            >
+              GPay
+            </a>
+            <a
+              href={upiUri.replace('upi://pay', 'phonepe://pay')}
+              className="rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:border-[#f36100]"
+            >
+              PhonePe
+            </a>
+            <a
+              href={upiUri.replace('upi://pay', 'paytmmp://pay')}
+              className="rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:border-[#f36100]"
+            >
+              Paytm
+            </a>
+            <a
+              href={upiUri}
+              className="rounded-lg bg-[#f36100] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#bf4b00]"
+            >
+              Any UPI App
+            </a>
+          </div>
+        </div>
+
+        <form onSubmit={handlePaymentSubmit} className="mt-4 space-y-3">
+          <div>
+            <label className="block text-xs font-medium text-white/75">
+              Upload Payment Screenshot <span className="text-rose-400">*</span>
+            </label>
+            <label className="mt-1 flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-white/25 bg-white/10 px-3.5 py-2.5 text-xs text-white/80 hover:border-[#f36100]">
+              <Upload className="h-4 w-4 text-[#f36100]" />
+              <span className="truncate">
+                {screenshotFile ? screenshotFile.name : 'Choose UPI screenshot (PNG/JPG) *'}
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                required
+                className="hidden"
+                onChange={(e) => setScreenshotFile(e.target.files?.[0] || null)}
+              />
+            </label>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-white/75">
+              12-Digit UTR / Transaction ID (Optional)
+            </label>
+            <input
+              type="text"
+              value={utrNumber}
+              onChange={(e) => setUtrNumber(e.target.value)}
+              placeholder="e.g. 432198765432"
+              className="mt-1 w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-sm text-white placeholder-white/40 focus:border-[#f36100] focus:outline-none"
+            />
+          </div>
+
+          {error && (
+            <div className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs text-rose-200">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="font-oswald flex w-full items-center justify-center gap-2 rounded-xl bg-[#f36100] px-4 py-3 text-sm font-bold uppercase tracking-wider text-white hover:bg-[#bf4b00] disabled:opacity-50"
+          >
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+            Submit Screenshot for Admin Approval
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              router.push(nextPath || `/dashboard?pkg=${encodeURIComponent(packageId)}`);
+              router.refresh();
+            }}
+            className="w-full text-center text-xs text-white/55 hover:text-white"
+          >
+            Pay later from Member Dashboard →
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  if (step === 'submitted' && submittedInfo) {
+    return (
+      <div className="w-full max-w-md rounded-2xl border border-white/20 bg-[#0a0a0a]/85 p-6 text-center text-white shadow-[0_24px_64px_rgba(0,0,0,0.75)] backdrop-blur-xl">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-[#f36100]/40 bg-[#f36100]/20">
+          <CheckCircle2 className="h-9 w-9 text-[#f36100]" />
+        </div>
+        <h2 className="font-oswald mt-4 text-2xl font-bold uppercase text-white">
+          Sent to Admin for Approval!
+        </h2>
+        <p className="mt-2 text-xs leading-relaxed text-white/75">
+          Reference <span className="font-bold text-[#f36100]">{submittedInfo.shortCode}</span> for{' '}
+          <span className="font-semibold text-white">{submittedInfo.packageName}</span> (₹
+          {submittedInfo.amountInr}) has been submitted.
+        </p>
+        <div className="mt-4 rounded-xl border border-white/15 bg-white/5 p-3 text-xs text-white/75">
+          Your account stays <span className="font-semibold text-amber-400">Pending Verification</span> and your membership days will <span className="font-semibold text-white">only start</span> after Admin approves your payment.
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            router.push(nextPath || '/dashboard');
+            router.refresh();
+          }}
+          className="font-oswald mt-5 w-full rounded-xl bg-[#f36100] px-4 py-3 text-sm font-bold uppercase tracking-wider text-white hover:bg-[#bf4b00]"
+        >
+          Go to Member Dashboard
+        </button>
+      </div>
+    );
   }
 
   return (
