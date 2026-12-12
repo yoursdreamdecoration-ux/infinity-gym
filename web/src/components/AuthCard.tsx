@@ -27,7 +27,6 @@ export function AuthCard({
   const router = useRouter();
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
   const [step, setStep] = useState<'auth' | 'payment' | 'submitted'>('auth');
-  const [registeredUserId, setRegisteredUserId] = useState<string>('');
   const [utrNumber, setUtrNumber] = useState('');
   const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
   const [submittedInfo, setSubmittedInfo] = useState<{
@@ -65,12 +64,12 @@ export function AuthCard({
 
     if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true') {
       try {
-        let cleanPhone = '';
         if (mode === 'register') {
           if (!mobileCheck.valid) throw new Error(mobileCheck.error);
           const passCheck = validateStrongPassword(password);
           if (!passCheck.valid) throw new Error(passCheck.error);
-          cleanPhone = `91${mobileCheck.digits}`;
+          setStep('payment');
+          return;
         }
         const res = await fetch('/api/demo/auth', {
           method: 'POST',
@@ -79,26 +78,18 @@ export function AuthCard({
             mode,
             email: email.trim(),
             password,
-            fullName: fullName.trim(),
-            whatsapp: cleanPhone,
-            packageId,
           }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Authentication failed');
         if (nextPath) {
           router.push(nextPath);
-          router.refresh();
         } else if (data.role === 'admin') {
           router.push('/admin');
-          router.refresh();
-        } else if (mode === 'register' && packages.length > 0) {
-          setRegisteredUserId(data.userId || 'demo-user');
-          setStep('payment');
         } else {
           router.push(`/dashboard?pkg=${encodeURIComponent(data.packageId || packageId)}`);
-          router.refresh();
         }
+        router.refresh();
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Authentication failed');
       } finally {
@@ -134,7 +125,8 @@ export function AuthCard({
         return;
       }
 
-      // Register flow via server route (avoids Supabase client email rate limit)
+      // Register step 1: validate locally and proceed to UPI payment popup.
+      // Nothing is stored in the database until the payment screenshot is submitted.
       if (!mobileCheck.valid) {
         throw new Error(mobileCheck.error);
       }
@@ -142,37 +134,7 @@ export function AuthCard({
       if (!passCheck.valid) {
         throw new Error(passCheck.error);
       }
-      const cleanPhone = `91${mobileCheck.digits}`;
-
-      const regRes = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName: fullName.trim(),
-          email: email.trim(),
-          password,
-          whatsapp: cleanPhone,
-          packageId,
-        }),
-      });
-      const regData = await regRes.json();
-      if (!regRes.ok) {
-        throw new Error(regData.error || 'Registration failed');
-      }
-
-      const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
-        email: email.trim().toLowerCase(),
-        password,
-      });
-      if (signInErr) throw signInErr;
-
-      if (packages.length > 0) {
-        setRegisteredUserId(signInData.user?.id || regData.userId || '');
-        setStep('payment');
-      } else {
-        router.push(nextPath || `/dashboard?pkg=${encodeURIComponent(packageId)}`);
-        router.refresh();
-      }
+      setStep('payment');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed');
     } finally {
@@ -221,45 +183,31 @@ export function AuthCard({
 
     setLoading(true);
     try {
-      let screenshotUrl: string | undefined;
+      const fd = new FormData();
+      fd.append('fullName', fullName.trim());
+      fd.append('email', email.trim().toLowerCase());
+      fd.append('password', password);
+      fd.append('whatsapp', mobileCheck.digits);
+      fd.append('packageId', selectedPkg.id);
+      fd.append('utrNumber', utrNumber.trim());
+      fd.append('screenshot', screenshotFile);
 
-      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true') {
-        screenshotUrl = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result || ''));
-          reader.onerror = () => reject(new Error('Failed to read screenshot file'));
-          reader.readAsDataURL(screenshotFile);
-        });
-      } else {
-        const supabase = createClient();
-        const ext = screenshotFile.name.split('.').pop() || 'png';
-        const path = `${registeredUserId || 'member'}/${Date.now()}.${ext}`;
-        const { error: uploadErr } = await supabase.storage
-          .from('payment-screenshots')
-          .upload(path, screenshotFile, { upsert: true });
-
-        if (uploadErr) {
-          throw new Error(`Screenshot upload failed: ${uploadErr.message}`);
-        }
-        const { data: pub } = supabase.storage
-          .from('payment-screenshots')
-          .getPublicUrl(path);
-        screenshotUrl = pub.publicUrl;
-      }
-
-      const res = await fetch('/api/payments/submit', {
+      const res = await fetch('/api/auth/register-with-payment', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          packageId: selectedPkg.id,
-          utrNumber: utrNumber.trim(),
-          screenshotUrl,
-        }),
+        body: fd,
       });
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to submit payment');
+        throw new Error(data.error || 'Failed to register and submit payment');
+      }
+
+      if (process.env.NEXT_PUBLIC_DEMO_MODE !== 'true') {
+        const supabase = createClient();
+        await supabase.auth.signInWithPassword({
+          email: email.trim().toLowerCase(),
+          password,
+        });
       }
 
       setSubmittedInfo({
@@ -384,12 +332,12 @@ export function AuthCard({
           <button
             type="button"
             onClick={() => {
-              router.push(nextPath || `/dashboard?pkg=${encodeURIComponent(packageId)}`);
-              router.refresh();
+              setError(null);
+              setStep('auth');
             }}
-            className="w-full text-center text-xs text-white/55 hover:text-white"
+            className="w-full text-center text-xs text-white/60 hover:text-white"
           >
-            Pay later from Member Dashboard →
+            ← Edit Registration Details
           </button>
         </form>
       </div>
@@ -610,7 +558,7 @@ export function AuthCard({
           className="font-oswald flex w-full items-center justify-center gap-2 rounded-xl bg-[#f36100] px-4 py-3 text-sm font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#bf4b00] disabled:opacity-50"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-          {mode === 'login' ? 'Sign In' : 'Create Account & Proceed to UPI Pay'}
+          {mode === 'login' ? 'Sign In' : 'Proceed to UPI Payment →'}
         </button>
 
         {process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && (
