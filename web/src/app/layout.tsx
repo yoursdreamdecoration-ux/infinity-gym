@@ -5,6 +5,10 @@ export const metadata: Metadata = {
   title: 'Infinity Gym — Strength, Conditioning & Member Portal',
   description:
     'Train hard at Infinity Gym. Modern equipment, professional coaching, flexible memberships, and smart QR check-in.',
+  icons: {
+    icon: '/infinity-logo.png',
+    apple: '/infinity-logo.png',
+  },
 };
 
 export default function RootLayout({

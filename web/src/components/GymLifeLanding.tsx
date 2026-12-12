@@ -208,23 +208,11 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
         <div className="mx-auto flex max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-10">
           {/* Logo */}
           <Link href="#home" className="flex items-center gap-2.5 group">
-            {config.brand.logoUrl ? (
-              <img
-                src={config.brand.logoUrl}
-                alt={config.brand.name}
-                className="h-10 w-auto object-contain"
-              />
-            ) : (
-              <div className="flex items-center gap-2">
-                <div className="flex h-10 w-10 items-center justify-center rounded-sm bg-[#f36100] text-white transition-transform duration-300 group-hover:scale-105">
-                  <Dumbbell className="h-5 w-5" />
-                </div>
-                <span className="font-oswald text-2xl font-bold tracking-wider uppercase text-white">
-                  {config.brand.name}{' '}
-                  <span className="text-[#f36100]">{config.brand.accentWord}</span>
-                </span>
-              </div>
-            )}
+            <img
+              src={config.brand.logoUrl || '/infinity-logo.png'}
+              alt={`${config.brand.name} ${config.brand.accentWord}`}
+              className="h-12 w-auto rounded-md object-contain transition-transform duration-300 group-hover:scale-105 sm:h-14"
+            />
           </Link>
 
           {/* Desktop Nav */}
@@ -772,13 +760,11 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
             {/* Col 1: Brand / About */}
             <div className="lg:col-span-4">
               <div className="mb-5 flex items-center gap-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-sm bg-[#f36100] text-white">
-                  <Dumbbell className="h-5 w-5" />
-                </div>
-                <span className="font-oswald text-2xl font-bold tracking-wider uppercase text-white">
-                  {config.brand.name}{' '}
-                  <span className="text-[#f36100]">{config.brand.accentWord}</span>
-                </span>
+                <img
+                  src={config.brand.logoUrl || '/infinity-logo.png'}
+                  alt={`${config.brand.name} ${config.brand.accentWord}`}
+                  className="h-14 w-auto rounded-md object-contain"
+                />
               </div>
               <p className="mb-6 text-sm leading-6 text-[#c4c4c4]">
                 {config.footer.aboutText}

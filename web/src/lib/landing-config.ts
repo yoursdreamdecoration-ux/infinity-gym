@@ -4,7 +4,7 @@ export const DEFAULT_LANDING_CONFIG: LandingPageConfig = {
   brand: {
     name: 'INFINITY',
     accentWord: 'GYM',
-    logoUrl: '',
+    logoUrl: '/infinity-logo.png',
     enableThreeJs: true,
     threeJsIntensity: 'medium',
     navLinks: [

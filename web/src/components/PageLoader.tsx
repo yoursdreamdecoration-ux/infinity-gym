@@ -6,9 +6,11 @@ export function PageLoader({ label = 'Loading Infinity Gym...' }: { label?: stri
       <div className="relative flex h-20 w-20 items-center justify-center">
         <span className="absolute inset-0 animate-ping rounded-full bg-[#f36100]/25" />
         <span className="absolute inset-0 animate-spin rounded-full border-4 border-[#252525] border-t-[#f36100]" />
-        <div className="relative flex h-12 w-12 items-center justify-center rounded-sm bg-[#f36100] text-white shadow-sm">
-          <Dumbbell className="h-6 w-6 animate-pulse" />
-        </div>
+        <img
+          src="/infinity-logo.png"
+          alt="Infinity Gym"
+          className="relative h-14 w-14 rounded-full bg-white/95 object-contain p-1 shadow-md"
+        />
       </div>
       <p className="font-oswald mt-5 text-sm font-semibold uppercase tracking-wider text-white/80">
         {label}

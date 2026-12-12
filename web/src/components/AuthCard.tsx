@@ -179,10 +179,12 @@ export function AuthCard({
 
   return (
     <div className="w-full max-w-md rounded-2xl border border-white/20 bg-[#0a0a0a]/70 p-6 text-white shadow-[0_24px_64px_rgba(0,0,0,0.7)] backdrop-blur-xl">
-      <div className="flex items-center gap-2.5">
-        <div className="flex h-10 w-10 items-center justify-center rounded-sm bg-[#f36100] text-white shadow-sm">
-          <Dumbbell className="h-5 w-5" />
-        </div>
+      <div className="flex items-center gap-3">
+        <img
+          src="/infinity-logo.png"
+          alt="Infinity Gym"
+          className="h-11 w-11 rounded-lg bg-white/95 object-contain p-0.5 shadow-sm"
+        />
         <div>
           <h2 className="font-oswald text-xl font-bold uppercase tracking-wider text-white">
             Infinity <span className="text-[#f36100]">Gym</span>
