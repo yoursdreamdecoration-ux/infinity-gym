@@ -41,12 +41,13 @@ export function AuthCard({
     setError(null);
     setLoading(true);
 
-    if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true') {
+      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true') {
       try {
-        const cleanPhone = mode === 'register' ? normalizePhone(whatsapp) : '';
-        if (mode === 'register' && cleanPhone.length < 10) {
-          throw new Error('Please enter a valid 10-digit WhatsApp number.');
+        const digits = whatsapp.replace(/\D/g, '');
+        if (mode === 'register' && digits.length !== 10) {
+          throw new Error('Mobile number must be exactly 10 digits.');
         }
+        const cleanPhone = mode === 'register' ? `91${digits}` : '';
         const res = await fetch('/api/demo/auth', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -105,10 +106,11 @@ export function AuthCard({
       }
 
       // Register flow via server route (avoids Supabase client email rate limit)
-      const cleanPhone = normalizePhone(whatsapp);
-      if (cleanPhone.length < 10) {
-        throw new Error('Please enter a valid 10-digit WhatsApp number.');
+      const digits = whatsapp.replace(/\D/g, '');
+      if (digits.length !== 10) {
+        throw new Error('Mobile number must be exactly 10 digits.');
       }
+      const cleanPhone = `91${digits}`;
 
       const regRes = await fetch('/api/auth/register', {
         method: 'POST',
@@ -228,10 +230,15 @@ export function AuthCard({
                 type="tel"
                 name="whatsapp"
                 autoComplete="tel"
+                inputMode="numeric"
+                maxLength={10}
+                minLength={10}
+                pattern="[0-9]{10}"
+                title="Please enter an exact 10-digit mobile number"
                 required
                 value={whatsapp}
-                onChange={(e) => setWhatsapp(e.target.value)}
-                placeholder="9876543210"
+                onChange={(e) => setWhatsapp(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                placeholder="9876543210 (10 digits)"
                 className="mt-1 w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-sm text-white placeholder-white/40 focus:border-[#f36100] focus:bg-white/15 focus:outline-none"
               />
             </div>

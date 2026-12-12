@@ -14,8 +14,12 @@ export async function POST(req: Request) {
     const fullName = (body.fullName || '').trim();
     const email = (body.email || '').trim().toLowerCase();
     const password = body.password || '';
-    const whatsapp = (body.whatsapp || '').replace(/\D/g, '');
     const packageId = body.packageId || '';
+    const rawDigits = (body.whatsapp || '').replace(/\D/g, '');
+    const tenDigits =
+      rawDigits.length === 12 && rawDigits.startsWith('91')
+        ? rawDigits.slice(2)
+        : rawDigits;
 
     if (!fullName || !email || password.length < 6) {
       return NextResponse.json(
@@ -24,12 +28,14 @@ export async function POST(req: Request) {
       );
     }
 
-    if (whatsapp.length < 10) {
+    if (tenDigits.length !== 10) {
       return NextResponse.json(
-        { error: 'Please enter a valid 10-digit WhatsApp number.' },
+        { error: 'Mobile number must be exactly 10 digits.' },
         { status: 400 }
       );
     }
+
+    const whatsapp = `91${tenDigits}`;
 
     const adminDb = createAdminSupabase();
 
