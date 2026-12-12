@@ -201,8 +201,8 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
       <header
         className={`fixed top-0 left-0 right-0 z-40 transition-[background-color,padding] duration-300 ${
           scrolled
-            ? 'bg-[#0a0a0a] py-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.65)]'
-            : 'bg-gradient-to-b from-black/80 via-black/40 to-transparent py-6 lg:py-8'
+            ? 'bg-[#0a0a0a] py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.65)]'
+            : 'bg-gradient-to-b from-black/80 via-black/40 to-transparent py-4 lg:py-5'
         }`}
       >
         <div className="mx-auto flex max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-10">
@@ -211,7 +211,7 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
             <img
               src={config.brand.logoUrl || '/infinity-logo.png'}
               alt={`${config.brand.name} ${config.brand.accentWord}`}
-              className="h-12 w-auto rounded-md object-contain transition-transform duration-300 group-hover:scale-105 sm:h-14"
+              className="h-16 w-auto rounded-md object-contain transition-transform duration-300 group-hover:scale-105 sm:h-20"
             />
           </Link>
 
@@ -379,6 +379,7 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
         <ThreeHeroCanvas
           enabled={config.brand.enableThreeJs}
           intensity={config.brand.threeJsIntensity}
+          logoUrl={config.brand.logoUrl || '/infinity-logo.png'}
         />
 
         {/* Left/Right Carousel Controls */}

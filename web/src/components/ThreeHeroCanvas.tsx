@@ -6,11 +6,13 @@ import * as THREE from 'three';
 interface ThreeHeroCanvasProps {
   enabled?: boolean;
   intensity?: 'subtle' | 'medium' | 'high';
+  logoUrl?: string;
 }
 
 export function ThreeHeroCanvas({
   enabled = true,
   intensity = 'medium',
+  logoUrl = '/infinity-logo.png',
 }: ThreeHeroCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -43,42 +45,41 @@ export function ThreeHeroCanvas({
     const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 100);
     camera.position.z = 11;
 
-    // 3D Geometric centerpiece (wireframe torus knot + orbiting barbell-inspired rings)
-    const knotGeo = new THREE.TorusKnotGeometry(2.1, 0.55, 110, 16);
-    const knotMat = new THREE.MeshBasicMaterial({
-      color: 0xf36100,
-      wireframe: true,
+    // Transparent 3D Floating Logo Emblem
+    const logoOpacity = intensity === 'high' ? 0.55 : intensity === 'subtle' ? 0.26 : 0.4;
+    const logoGeo = new THREE.PlaneGeometry(5.6, 5.6);
+    const logoMat = new THREE.MeshBasicMaterial({
       transparent: true,
-      opacity: intensity === 'high' ? 0.24 : intensity === 'subtle' ? 0.1 : 0.16,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
     });
-    const knot = new THREE.Mesh(knotGeo, knotMat);
-    knot.position.set(-2.8, 0.2, -1);
-    scene.add(knot);
+    const logoMesh = new THREE.Mesh(logoGeo, logoMat);
+    logoMesh.position.set(-2.9, 0.1, -0.5);
+    scene.add(logoMesh);
 
-    const ringGeo = new THREE.TorusGeometry(3.4, 0.04, 16, 80);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: intensity === 'high' ? 0.22 : 0.12,
-    });
-    const outerRing = new THREE.Mesh(ringGeo, ringMat);
-    outerRing.position.copy(knot.position);
-    outerRing.rotation.x = Math.PI / 3;
-    scene.add(outerRing);
-
-    const ring2Geo = new THREE.TorusGeometry(4.1, 0.025, 12, 80);
-    const ring2Mat = new THREE.MeshBasicMaterial({
-      color: 0xf36100,
-      transparent: true,
-      opacity: intensity === 'high' ? 0.3 : 0.18,
-    });
-    const outerRing2 = new THREE.Mesh(ring2Geo, ring2Mat);
-    outerRing2.position.copy(knot.position);
-    outerRing2.rotation.y = Math.PI / 4;
-    scene.add(outerRing2);
+    const textureLoader = new THREE.TextureLoader();
+    textureLoader.load(
+      logoUrl || '/infinity-logo.png',
+      (texture) => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const img = texture.image as { width?: number; height?: number } | undefined;
+        if (img?.width && img?.height) {
+          const aspect = img.width / img.height;
+          logoMesh.scale.set(aspect, 1, 1);
+        }
+        logoMat.map = texture;
+        logoMat.opacity = logoOpacity;
+        logoMat.needsUpdate = true;
+      },
+      undefined,
+      () => {
+        // Ignore texture load failures gracefully
+      }
+    );
 
     // Floating ember particles
-    const particleCount = intensity === 'high' ? 280 : intensity === 'subtle' ? 90 : 170;
+    const particleCount = intensity === 'high' ? 240 : intensity === 'subtle' ? 80 : 150;
     const positions = new Float32Array(particleCount * 3);
     const speeds = new Float32Array(particleCount);
     for (let i = 0; i < particleCount; i++) {
@@ -94,7 +95,7 @@ export function ThreeHeroCanvas({
       color: 0xf36100,
       size: intensity === 'high' ? 0.09 : 0.065,
       transparent: true,
-      opacity: intensity === 'high' ? 0.85 : 0.6,
+      opacity: intensity === 'high' ? 0.8 : 0.55,
       blending: THREE.AdditiveBlending,
     });
     const particles = new THREE.Points(particlesGeo, particlesMat);
@@ -127,19 +128,21 @@ export function ThreeHeroCanvas({
     window.addEventListener('resize', onResize);
 
     let rafId = 0;
+    const clock = new THREE.Clock();
     const animate = () => {
       rafId = requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
 
-      knot.rotation.x += 0.003;
-      knot.rotation.y += 0.0045;
-      outerRing.rotation.z += 0.003;
-      outerRing.rotation.y += 0.002;
-      outerRing2.rotation.x -= 0.0025;
-      outerRing2.rotation.z -= 0.002;
+      // Smooth 3D floating + tilt on the transparent logo
+      logoMesh.position.y = 0.1 + Math.sin(elapsed * 1.1) * 0.22;
+      const targetRotY = Math.sin(elapsed * 0.65) * 0.25 + mouseX * 0.22;
+      const targetRotX = Math.cos(elapsed * 0.5) * 0.07 - mouseY * 0.14;
+      logoMesh.rotation.y += (targetRotY - logoMesh.rotation.y) * 0.06;
+      logoMesh.rotation.x += (targetRotX - logoMesh.rotation.x) * 0.06;
 
       // Mouse parallax + scroll depth
-      const targetCamX = mouseX * 0.65;
-      const targetCamY = -mouseY * 0.45 - scrollY * 0.0025;
+      const targetCamX = mouseX * 0.55;
+      const targetCamY = -mouseY * 0.35 - scrollY * 0.0022;
       camera.position.x += (targetCamX - camera.position.x) * 0.04;
       camera.position.y += (targetCamY - camera.position.y) * 0.04;
       camera.lookAt(0, -scrollY * 0.001, 0);
@@ -154,7 +157,7 @@ export function ThreeHeroCanvas({
         }
       }
       posAttr.needsUpdate = true;
-      particles.rotation.y += 0.0007;
+      particles.rotation.y += 0.0006;
 
       renderer?.render(scene, camera);
     };
@@ -165,12 +168,9 @@ export function ThreeHeroCanvas({
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
-      knotGeo.dispose();
-      knotMat.dispose();
-      ringGeo.dispose();
-      ringMat.dispose();
-      ring2Geo.dispose();
-      ring2Mat.dispose();
+      logoGeo.dispose();
+      logoMat.map?.dispose();
+      logoMat.dispose();
       particlesGeo.dispose();
       particlesMat.dispose();
       renderer?.dispose();
@@ -178,7 +178,7 @@ export function ThreeHeroCanvas({
         container.removeChild(renderer.domElement);
       }
     };
-  }, [enabled, intensity]);
+  }, [enabled, intensity, logoUrl]);
 
   if (!enabled) return null;
 
