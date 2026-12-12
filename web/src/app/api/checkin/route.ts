@@ -77,7 +77,7 @@ export async function POST(req: Request) {
     .eq('id', 1)
     .single();
 
-  if (settings?.desk_qr_token && body.token !== settings.desk_qr_token) {
+  if (body.token && settings?.desk_qr_token && body.token !== settings.desk_qr_token) {
     return NextResponse.json(
       { error: 'Invalid Gym Desk QR code. Please scan the QR at the Infinity Gym desk.' },
       { status: 400 }
