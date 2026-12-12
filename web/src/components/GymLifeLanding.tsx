@@ -937,11 +937,11 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
       {/* MEMBER / ADMIN AUTH MODAL */}
       {authModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-[3px]"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 px-4 py-10 backdrop-blur-[3px] sm:py-12"
           onClick={() => setAuthModalOpen(false)}
         >
           <div
-            className="relative w-full max-w-md"
+            className="relative my-auto w-full max-w-md"
             onClick={(e) => e.stopPropagation()}
           >
             <button

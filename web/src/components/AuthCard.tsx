@@ -227,6 +227,8 @@ export function AuthCard({
               <label className="block text-xs font-medium text-white/75">Full Name</label>
               <input
                 type="text"
+                name="fullName"
+                autoComplete="name"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
@@ -240,6 +242,8 @@ export function AuthCard({
               </label>
               <input
                 type="tel"
+                name="whatsapp"
+                autoComplete="tel"
                 required
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value)}
@@ -254,6 +258,8 @@ export function AuthCard({
           <label className="block text-xs font-medium text-white/75">Email</label>
           <input
             type="email"
+            name="email"
+            autoComplete="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -266,6 +272,8 @@ export function AuthCard({
           <label className="block text-xs font-medium text-white/75">Password</label>
           <input
             type="password"
+            name="password"
+            autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
             required
             minLength={6}
             value={password}
