@@ -201,8 +201,8 @@ export function GymLifeLanding({ config, packages, isDemo }: GymLifeLandingProps
       <header
         className={`fixed top-0 left-0 right-0 z-40 transition-[background-color,padding] duration-300 ${
           scrolled
-            ? 'bg-[#0a0a0a] py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.65)]'
-            : 'bg-gradient-to-b from-black/80 via-black/40 to-transparent py-4 lg:py-5'
+            ? 'bg-[#0a0a0a] pt-0 pb-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.65)]'
+            : 'bg-gradient-to-b from-black/80 via-black/40 to-transparent pt-0 pb-4 lg:pb-5'
         }`}
       >
         <div className="mx-auto flex max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-10">
