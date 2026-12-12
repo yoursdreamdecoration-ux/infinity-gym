@@ -18,6 +18,7 @@ export async function callWorker<T = unknown>(
         ...(options.headers || {}),
       },
       cache: 'no-store',
+      signal: options.signal ?? AbortSignal.timeout(25000),
     });
 
     const data = (await res.json().catch(() => ({}))) as T & { error?: string };
@@ -26,9 +27,15 @@ export async function callWorker<T = unknown>(
     }
     return { ok: true, data };
   } catch (err) {
+    const isTimeout =
+      err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
     return {
       ok: false,
-      error: err instanceof Error ? err.message : 'WhatsApp worker unreachable',
+      error: isTimeout
+        ? 'WhatsApp worker timed out (Render may be waking up). Please try again in a few seconds.'
+        : err instanceof Error
+        ? err.message
+        : 'WhatsApp worker unreachable',
     };
   }
 }

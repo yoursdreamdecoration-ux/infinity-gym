@@ -51,20 +51,35 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function sendWhatsApp(phone, message, messageType = 'general', userId = null) {
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms)
+    ),
+  ]);
+}
+
+function sendWhatsApp(
+  phone,
+  message,
+  messageType = 'general',
+  userId = null,
+  { skipDelay = false } = {}
+) {
   const task = sendQueue.then(async () => {
     if (!sock || !connectionState.connected) {
       console.warn('[WA] Cannot send message; WhatsApp is not connected.');
       return false;
     }
-    if (hasSentMessage) {
-      // Randomize 4s–12s delay between consecutive WhatsApp messages
+    if (hasSentMessage && !skipDelay) {
+      // Randomize 4s–12s delay between consecutive bulk WhatsApp messages
       const delayMs = 4000 + Math.floor(Math.random() * 8000);
       await sleep(delayMs);
     }
     try {
       const jid = toJid(phone);
-      await sock.sendMessage(jid, { text: message });
+      await withTimeout(sock.sendMessage(jid, { text: message }), 15000, 'sendMessage');
       hasSentMessage = true;
       await supabase.from('whatsapp_logs').insert({
         user_id: userId,
@@ -272,9 +287,12 @@ app.post('/send', async (req, res) => {
   if (!phone || !message) {
     return res.status(400).json({ error: 'phone and message are required' });
   }
-  const ok = await sendWhatsApp(phone, message, messageType, userId);
+  if (!sock || !connectionState.connected) {
+    return res.status(503).json({ error: 'WhatsApp is not connected. Please scan QR first.' });
+  }
+  const ok = await sendWhatsApp(phone, message, messageType, userId, { skipDelay: true });
   if (!ok) {
-    return res.status(503).json({ error: 'WhatsApp not connected or failed to send' });
+    return res.status(503).json({ error: 'WhatsApp failed to send message. Please retry.' });
   }
   res.json({ ok: true });
 });
