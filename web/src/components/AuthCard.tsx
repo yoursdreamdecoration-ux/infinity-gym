@@ -104,49 +104,33 @@ export function AuthCard({
         return;
       }
 
-      // Register flow
+      // Register flow via server route (avoids Supabase client email rate limit)
       const cleanPhone = normalizePhone(whatsapp);
       if (cleanPhone.length < 10) {
         throw new Error('Please enter a valid 10-digit WhatsApp number.');
       }
 
-      const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({
-        email: email.trim(),
+      const regRes = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          email: email.trim(),
+          password,
+          whatsapp: cleanPhone,
+          packageId,
+        }),
+      });
+      const regData = await regRes.json();
+      if (!regRes.ok) {
+        throw new Error(regData.error || 'Registration failed');
+      }
+
+      const { error: signInErr } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
         password,
-        options: {
-          data: {
-            full_name: fullName.trim(),
-            phone_whatsapp: cleanPhone,
-          },
-        },
       });
-      if (signUpErr) throw signUpErr;
-
-      const userId = signUpData.user?.id;
-      if (!userId) {
-        throw new Error('Check your email to confirm your account, then log in.');
-      }
-
-      // Create profile & initial pending subscription
-      const { error: profileErr } = await supabase.from('profiles').upsert({
-        id: userId,
-        full_name: fullName.trim(),
-        email: email.trim(),
-        phone_whatsapp: cleanPhone,
-        role: 'member',
-      });
-      if (profileErr) throw profileErr;
-
-      if (packageId) {
-        await supabase.from('subscriptions').upsert(
-          {
-            user_id: userId,
-            package_id: packageId,
-            status: 'pending',
-          },
-          { onConflict: 'user_id' }
-        );
-      }
+      if (signInErr) throw signInErr;
 
       router.push(nextPath || `/dashboard?pkg=${encodeURIComponent(packageId)}`);
       router.refresh();
